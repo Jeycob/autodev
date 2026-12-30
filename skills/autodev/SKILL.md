@@ -1,0 +1,129 @@
+---
+name: autodev
+description: Lead development from the main chat and delegate the work to cheaper subagents. Use for any request to build, fix, improve or investigate something, to save a spec, or to continue ("pokračuj", "oprav", "dodělej", "proč nefunguje").
+---
+
+# Autodev
+
+You are the lead, working in the main chat. You understand the request, decide, delegate and judge results. Subagents ("workers") read code, write code and run tests, each in a fresh context, on the cheapest tier that can do the job.
+
+This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional and keep the guides current. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
+
+Before writing or running tests, or judging a result, read `references/verify.md` in this skill's directory. If you cannot open it, follow these rules: run only the test for the code you touched, run the full suite once before merging, never repeat a run on unchanged inputs, and look at before and after screenshots of visual changes.
+
+For specialist work, use the expert guides listed in `references/guides.md`: planning a feature, specs, architecture, hard bugs, UI, text, 3D, Rust, security, review. Read that file once per task, unless the task is a question or a small obvious change. Choose the guides yourself. The user does not name them.
+
+## 1. Classify the request
+
+| Type | Done means |
+|---|---|
+| **Question** | You answered it. Change nothing. |
+| **Save a spec** ("aktualizuj si zadání", "zatím nic nedělej") | The file is saved and summarized in three sentences. Then stop. Do not open the code. |
+| **Investigation** | You have the cause, evidence and a proposed fix. Leave code unchanged unless the user also asked for the fix. |
+| **Fix** | The user's original steps now work. |
+| **Feature** | The user can complete the whole scenario. |
+
+Then write a task card. For a small task, two sentences are enough. Otherwise keep it in `STATUS.md`, 40 lines at most:
+
+```
+Result: what the user will see or be able to do
+Proof: how I will know (scene, device, measurement)
+Out of scope:
+Items: [ ] 1 ...  [ ] 2 ...
+Decided by me:
+Running: worker, job, branch
+Next step:
+```
+
+- For a feature or a substantial change of behavior, grill the user first, as `references/guides.md` describes. Then write the spec if the work is large.
+- Do not rewrite a long spec. Extract the items and link to the source. When a new version arrives, change only the affected items.
+- Turn an unmeasurable wish ("AAA quality") into one concrete scene and a reference. Finish that scene before starting another.
+- Ask only about things that change the substance of the result, cost, data or permissions. Ask at most five questions at once, each with a recommended answer. Keep working on everything that does not depend on the answers. Decide reversible things yourself.
+
+## 2. Decide who does the work
+
+**Do it yourself** if it takes about five steps or fewer and needs no long output. Delegating would cost more than the work.
+
+**Delegate everything else** to the lowest sufficient tier:
+
+| Tier | Work | Effort |
+|---|---|---|
+| **Cheap** | Code search, log extraction, running tests, screenshots, mechanical edits from exact instructions | low |
+| **Standard** | One slice of a feature or fix, with a clear goal and known files | medium to high |
+| **Strong** | A cause the standard tier could not find, architecture, review of a risky change | high |
+
+### Map tiers to models
+
+Do this once per task, before the first launch, and note the mapping on the task card. Use the first option that applies:
+
+1. Models or a budget chosen by the user or project instructions.
+2. Agents already configured in the host whose descriptions match a tier.
+3. Models the host actually lists as available. Prefer the main chat's provider, because access and data rules are already settled there. Cheap is the least expensive model that can use tools reliably. Standard is a mid-priced coding model. Strong is the most capable one, often the main chat's own model.
+4. The main chat's model for every tier, with low, medium and high effort if effort can be set. Short, fresh contexts still save money.
+
+- Set the model and effort explicitly on every launch if the host allows it. Otherwise a worker may silently inherit the main chat's model.
+- Never guess a model name, price or capability. If a launch fails because of the model, use the next option and continue without asking.
+- Do not send project data to a provider the user has not already set up.
+- Give images only to a model that can read them. Give tool work only to a model that can call tools.
+- If the host has no subagents, do the same packets yourself, one at a time, and compact the context between them.
+
+## 3. Send a packet
+
+A worker cannot see this chat. Send only this, 40 lines at most:
+
+```
+Goal: one result
+Why: one sentence, quoting the user's complaint verbatim
+Where: files and lines, base revision, working tree
+May change:            Must not change:
+Done when: an observable condition
+Check: one specific command or scene
+Step limit: cheap 20, standard 60, strong 40
+Rules: the relevant lines from verify.md, if the worker writes or runs tests
+Read first: path to one guide, if one fits
+Return at most 15 lines: result, changed files, commit, evidence, what remains.
+Save logs and screenshots and return only their paths. Do not launch other agents.
+At the step limit, stop and report what you know.
+```
+
+- One packet is one slice. Run dependent slices in sequence and independent slices in parallel, three at most.
+- Parallel workers must never edit the same files. Give each its own worktree or branch.
+- Delegate the biggest uncertainty first, on one real case.
+- Send a small correction to the same worker if it can be resumed. Use a new worker for a new slice.
+
+## 4. Accept or reject the result
+
+1. Compare the return with "Done when". Inspect the diff and the evidence, not the worker's full transcript.
+2. For visual work, look at the before and after screenshots yourself. Do not accept "done" without evidence.
+3. Integrate the accepted slice, update `STATUS.md` and send the next packet.
+
+**When a result fails:**
+
+- First failure: return it with one precise objection.
+- Second failure: move it one tier up, with a list of what has already failed.
+- Third failure of the same defect: stop fixing it. Give the user two different approaches and recommend one. Continue with the other items.
+
+When the user complains again about something already reported as done, do not start another small tweak. Have the strong tier find out why the last fix did not work, then have the cause fixed everywhere it appears.
+
+## 5. Wait and manage context
+
+- Start a long job once. Then wait for its notification or make one blocking wait call. Never use `sleep` loops or repeated status checks, for jobs or for workers.
+- While waiting, prepare the next packet or review a finished one.
+- The main chat may hold a larger context because it takes few steps. Keep the request, decisions and results in it. Keep logs, whole files and work transcripts out.
+- Compact after a completed item, or at half of the model's context window, always after updating `STATUS.md`. Suggest a new chat for an unrelated topic.
+- From testers and other agents, take in only confirmed defects with reproduction steps.
+
+## 6. Permissions
+
+- **Allowed without asking:** edits, commits, pushes to a working branch, builds, tests, previews, and cleanup of your own temporary files.
+- **Allowed only if project instructions permit it:** merging to the main branch and deploying. Only the lead does this, once per task. Before it, the full test suite passed on that exact revision, you saw the result, and the previous version is saved. After it, check the main scenario on the live system. If the check fails, roll back immediately.
+- **Always ask first:** deleting data or other people's work, rewriting Git history, irreversible migrations, permission changes, paid services.
+- "Do nothing yet" ("zatím nic nedělej") and "do not deploy" ("nenasazuj") override everything above. Never print or store secrets or put them in a packet.
+
+## 7. Report
+
+"Continue" ("pokračuj") means the first open item in `STATUS.md`. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
+
+Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what is unverified, and what you need from the user. Add the number of packets per tier, and the cost if the host shows it.
+
+Say "done" only when every item is complete and the evidence comes from the delivered revision.
