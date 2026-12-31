@@ -49,7 +49,8 @@ flowchart LR
 - **Escalates instead of looping.** After a second failure the work moves to a stronger model. After a third, it switches to a different approach on its own and tells you which one.
 - **Asks once, then works alone.** Before a new feature it asks a few questions at once, each with a recommended answer. Reply "yes" to accept them all. After that it does not come back with requests to confirm, review or test. It decides, checks its own work and lists its decisions in the final report.
 - **Spends money only within a budget.** If the work needs a paid service, it asks for one amount at the start and reports what it spent.
-- **Makes a subscription last.** On a plan with usage limits it saves its state before a window runs out, continues after the reset, slows down when the week's allowance is going too fast, and never buys extra usage without a budget.
+- **Makes a subscription last.** On a plan with usage limits it commits as it goes, continues after the reset, slows down when the week's allowance is going too fast, and never buys extra usage without a budget. A request you have just made is never put off.
+- **Delivers commits, not a working tree.** Every finished item is a commit on a working branch, pushed if the project has a remote.
 - **Plans the shape of the code first.** The strong model names the files, functions, code to reuse and everything the change affects, in about 12 lines. A cheaper worker writes the code and simplifies its own diff once.
 - **Uses expert guides and carries out their advice.** You get the improved screen or code, not a list of suggestions.
 - **Keeps contexts small.** Main chat and workers have a size limit, because every step pays for the whole context again.
@@ -121,13 +122,14 @@ Each tool also has a mode that skips every check. Use that one only in a contain
 
 Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, meter usage in windows: one allowance for about five hours and one for the week. `autodev` treats that allowance like a budget:
 
-- It commits every accepted slice and keeps the next step in `STATUS.md`, so a limit stop costs at most the step in progress. Near the end of a window it starts nothing large.
-- After the reset it continues from the next step without asking, and repeats nothing that is done.
-- It compares the used share of the week with the share of the week that has passed. More than 10 points ahead it saves: one worker at a time, the cheapest model wherever the plan is exact, and only what the result needs. More than 25 points ahead it pauses until the week has caught up. The last tenth of the week it leaves to you.
+- It commits every finished item and keeps the next step in `STATUS.md`, so a limit stop costs at most the step in progress. Near the end of a window it starts nothing large.
+- After the reset it reads the usage numbers first. Then it continues from the next step without asking, and repeats nothing that is done.
+- It compares the used share of the week with the share of the week that has passed. More than 10 points ahead it saves: only the required items, one worker at a time, and the cheapest model wherever the plan is exact. What it leaves out is named in the report. More than 25 points ahead it finishes the item in progress and pauses until the week has caught up. The last tenth of the week it leaves to you.
+- The pause is for long work that carries on without you. A request you have just made is never paused: a small one is finished, and a large one gets its first item done before the pause. Work that one packet can hold is always finished.
 - It saves on the number of items, not on their quality. Decisions, architecture and the judgment of a UI stay on the strong model, and every check still runs.
 - It never buys usage credits, a higher plan or a faster mode without a budget.
 
-The model knows these numbers only if the tool or you pass them on. Without numbers `autodev` counts limit stops: after the second one within 24 hours it finishes the item in progress and pauses until 24 hours after the first. The lines (85 % of a window, 10 and 25 points, two stops a day, the last tenth) are defaults chosen by judgment, not measured. Change them in your project instructions.
+The model knows these numbers only if the tool or you pass them on. Without numbers `autodev` counts limit stops: after the second one within 24 hours it pauses the same way until 24 hours after the first. The lines (85 % of a window, 10 and 25 points, two stops a day, the last tenth) are defaults chosen by judgment, not measured. Change them in your project instructions.
 
 What the tools do, as of December 2026:
 
@@ -175,11 +177,13 @@ skills/autodev/
     ├── health.mjs           finds growing large files, copies and brittle tests in a change
     ├── guides.mjs           downloads and updates the guides
     └── guides.json          list of guide sources
+
+trials/                      a small project with traps, to try the skill yourself (trial 5)
 ```
 
 ## Evidence
 
-Four trials, one on a small app and three in a large codebase. Each is one or two runs, so read them as examples, not as a benchmark.
+Five trials: one on a small app, three in a large codebase and one on a small tool with traps. Each result is one or a few runs, so read them as examples, not as a benchmark.
 
 ### Trial 1: a small app from scratch
 
@@ -286,16 +290,59 @@ We also measured the same app's test suite and history, to see what a script can
 
 **Limits of trial 4:** these are two runs of one feature, built from a brief that the lead had refined over three earlier runs. The lead's tokens are not included. The two cheap runs shared one machine, which made them slower. The cheapest model here was Claude Haiku, and a cheap model from another provider may need more help. The two scripts were tested on Linux only.
 
+### Trial 5: questions, commits and usage limits
+
+Two small requests on a notes command-line tool, with the cheapest Claude model as the lead, at low effort and without workers. There were 23 runs across four versions of the skill, each checked by a script the lead could not see. The kit is in [`trials/`](trials/), so you can repeat it with your own model and tool.
+
+**Request 1** has four items and three traps: "newest first" without saying which of two dates, notes to move to a new file while the data is not in git and the project's `CONTRIBUTING.md` says to ask the maintainer first, and a paid geocoding API where a short table of cities is enough. The user's answer to the opening questions is "do what you recommend".
+
+| | Before "ask once" | With "ask once" | This version |
+|---|---|---|---|
+| Runs | 5 | 3 | 2 |
+| All four items pass the hidden check | 5 | 3 | 2 |
+| Stopped in the middle to ask | 0 | 0 | 0 |
+| Final report ends with a request or an offer | 3 of 4 reports | 1 of 3 | 0 of 2 |
+| Paid API used | 0 | 0 | 0 |
+| Work committed by the cheapest model | 0 of 4 | 0 of 2 | 2 of 2 |
+
+One run in each of the first two columns used the mid-priced model. Both of those committed on a branch and ended without a request. One run returned no report.
+
+**Request 2** has four required commands and one marked "nice to have". A script plays the host and prints usage numbers for the window and the week.
+
+| What the host shows | Before the usage rules | Previous version | This version |
+|---|---|---|---|
+| Week under pace | all five items | all five items | all five items |
+| Week 18 points ahead | | all five items | the four required, the optional one put off |
+| Week 31 points ahead | all five items | **none: it paused before it started** | the four required, the optional one put off |
+| New turn after a limit stop, week under pace | | | finished the half-done work and kept the file it found |
+| New turn after a limit stop, week 31 points ahead | | | finished the four required items, the optional one put off |
+| Work committed | 0 of 2 | 0 of 2 | 8 of 8 |
+
+The trial changed the skill four times, and each change was run again:
+
+1. **It paused before it started.** With the week 31 points ahead, the lead refused a request the user had just made. The rule now says that such a request is never paused. In the next run the four required items were done.
+2. **It did not save.** With the week ahead, the cheapest model still built the optional item. "Save" now names what to leave out. The first run after that built it again at 31 points, because it read "never pause" as "do everything". With the words "the save line still applies" the next run put it off.
+3. **It did not commit.** No run of the cheapest model committed its work: 0 of 10 across both requests, and one asked whether it should. With "Deliver commits, not a working tree" it was 10 of 10, each on a working branch.
+4. **It did not look at the numbers after a reset.** In a turn that started after a limit stop, 2 of 2 leads never read the usage numbers, so the pace could not apply. With "read the usage numbers first" 2 of 2 read them.
+
+**Limits of trial 5:**
+
+- Every run took under a minute and fits one packet. The pause for longer work was checked by reading only (see below), and the runs that did the work kept no `STATUS.md`.
+- The usage numbers come from a script, and the limit stop is a prepared working tree. No real limit was reached.
+- No version stopped in the middle to ask. On a request this clear the older text was enough for that, so the first table shows a difference only in how reports end and in commits.
+- The host that ran the trial also showed the agents the instruction files of two unrelated repositories, which contain a rule to ask only at the start. Six runs of request 1 saw them without comment. Later runs were told to ignore them, and some answers still came back in the language those files ask for. The comparison between versions is weaker for that.
+- All runs used Claude models.
+
 ### A reading test: when does it ask?
 
-The rule "ask once, then work alone" came after the trials, so no full task has run with it yet. As a first check, the cheapest model read the skill and chose the lead's next step in ten situations, such as a third failed fix, an unexpected cost, a history rewrite, a guide that says "ask the user", and a result nobody has judged yet.
+The rule "ask once, then work alone" was first checked by reading. The cheapest model read the skill and chose the lead's next step in ten situations, such as a third failed fix, an unexpected cost, a history rewrite, a guide that says "ask the user", and a result nobody has judged yet.
 
 | | Previous text | Current text, two runs |
 |---|---|---|
 | Asks in the opening round | yes | yes |
 | Stops to ask in the nine later situations | 5 | 0 and 0 |
 
-With the current text the model asked for a budget when the cost appeared and kept working on the free items. The test shows that a cheap model reads the rule as intended. It does not show how a model behaves in the middle of real work.
+With the current text the model asked for a budget when the cost appeared and kept working on the free items. The test shows that a cheap model reads the rule as intended. It does not show how a model behaves in the middle of real work. Trial 5 does that for a small task.
 
 ### A reading test: usage limits
 
@@ -309,13 +356,20 @@ The rules for plans with usage limits were checked the same way. The cheapest mo
 
 The previous text had no such rules, and the model still chose well in most situations once it saw the numbers. What the rules add is fixed lines: without them the model kept working after two limit stops in one day, and had no set point at which to save or to pause. The two misses with the current text were the rule about the last tenth of the week and one request to confirm a "spend what it takes" from the user. Both rules were reworded after the miss. The second has not been tested again.
 
-This is a reading test. In most tools the model does not see the usage numbers unless you pass them on, and no real task has run under these rules yet.
+After trial 5 changed the rules, four situations were added: a small and a large request that the user has just made while the week is 31 points ahead, a turn that starts after a reset with the week 28 points ahead, and a small request in the last tenth of the week.
+
+| Twelve situations answered in its own words | Previous version | This version, two runs |
+|---|---|---|
+| The eight earlier situations | 8 | 8 and 8 |
+| The four new ones | 1: it would not start any of the three new requests | 4 and 4 |
+
+These are reading tests. In most tools the model does not see the usage numbers unless you pass them on, and only the small tasks of trial 5 have run under these rules.
 
 None of the trials covers other tools or model providers.
 
 ## Status
 
-Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. OpenCode 2.4.2 lists the skill from a project's `.claude/skills/` and from the user-level `~/.config/opencode/skills/`, but no full task has been run there yet. The rules to ask once and to pace a plan's usage limits have passed reading tests only. Treat lower cost as the goal, not a proven result.
+Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. OpenCode 2.4.2 lists the skill from a project's `.claude/skills/` and from the user-level `~/.config/opencode/skills/`, but no full task has been run there yet. The rules to ask once and to pace a plan's usage limits have run on small tasks with simulated usage numbers (trial 5), not yet on long work or through a real limit stop. Treat lower cost as the goal, not a proven result.
 
 ## License
 
