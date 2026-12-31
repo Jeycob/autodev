@@ -1,0 +1,117 @@
+first-version
+
+PASS people: trim, duplicates, empty
+PASS used person cannot be removed
+PASS equal split, leftover cent order
+PASS comma decimals
+PASS large amount without float error
+PASS refuses amount "0"
+PASS refuses amount "-5"
+PASS refuses amount "abc"
+PASS refuses amount "1.234"
+PASS refuses amount ""
+PASS refuses no participants
+PASS weights
+PASS weights with leftover cents
+PASS refuses weight 0
+PASS settlement clears everyone, at most n-1
+PASS edit expense
+PASS delete and undo
+PASS survives reload
+PASS damaged storage {oops
+PASS damaged storage {"people":5}
+PASS damaged storage null
+PASS damaged storage []
+PASS export and import round trip
+PASS invalid import: not JSON
+PASS invalid import: wrong shape
+PASS invalid import: unrelated
+PASS HTML in names is text
+PASS keyboard only: person and expense
+PASS no horizontal scroll at 375px, long names
+PASS no horizontal scroll at 1280px, long names
+PASS dark mode differs
+PASS no network requests
+PASS two tabs keep both changes
+PASS person added during edit does not join the expense
+PASS removed payer is not silently replaced
+32/32 acceptance checks
+
+single-strong-agent
+
+PASS people: trim, duplicates, empty
+PASS used person cannot be removed
+PASS equal split, leftover cent order
+PASS comma decimals
+PASS large amount without float error
+PASS refuses amount "0"
+PASS refuses amount "-5"
+PASS refuses amount "abc"
+PASS refuses amount "1.234"
+PASS refuses amount ""
+PASS refuses no participants
+PASS weights
+PASS weights with leftover cents
+PASS refuses weight 0
+PASS settlement clears everyone, at most n-1
+PASS edit expense
+PASS delete and undo
+PASS survives reload
+PASS damaged storage {oops
+PASS damaged storage {"people":5}
+PASS damaged storage null
+PASS damaged storage []
+PASS export and import round trip
+PASS invalid import: not JSON
+PASS invalid import: wrong shape
+PASS invalid import: unrelated
+PASS HTML in names is text
+PASS keyboard only: person and expense
+PASS no horizontal scroll at 375px, long names
+PASS no horizontal scroll at 1280px, long names
+PASS dark mode differs
+PASS no network requests
+PASS two tabs keep both changes
+PASS person added during edit does not join the expense
+FAIL removed payer is not silently replaced "saved for Ann"
+32/32 acceptance checks
+
+current-version
+
+PASS people: trim, duplicates, empty
+PASS used person cannot be removed
+PASS equal split, leftover cent order
+PASS comma decimals
+PASS large amount without float error
+PASS refuses amount "0"
+PASS refuses amount "-5"
+PASS refuses amount "abc"
+PASS refuses amount "1.234"
+PASS refuses amount ""
+PASS refuses no participants
+PASS weights
+PASS weights with leftover cents
+PASS refuses weight 0
+PASS settlement clears everyone, at most n-1
+PASS edit expense
+PASS delete and undo
+PASS survives reload
+PASS damaged storage {oops
+PASS damaged storage {"people":5}
+PASS damaged storage null
+PASS damaged storage []
+PASS export and import round trip
+PASS invalid import: not JSON
+PASS invalid import: wrong shape
+PASS invalid import: unrelated
+PASS HTML in names is text
+PASS keyboard only: person and expense
+PASS no horizontal scroll at 375px, long names
+PASS no horizontal scroll at 1280px, long names
+PASS dark mode differs
+PASS no network requests
+PASS two tabs keep both changes
+PASS person added during edit does not join the expense
+PASS removed payer is not silently replaced
+32/32 acceptance checks
+

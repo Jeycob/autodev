@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Trip splitter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23176b55'/%3E%3Cpath d='M8 12h16M8 20h16' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Trip splitter</h1>
+      <p class="muted">Share costs, then settle up. Saved in this browser.</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="import-button">Import</button>
+      <input type="file" id="import" data-testid="import" accept=".json,application/json" class="visually-hidden" tabindex="-1" aria-hidden="true">
+      <button type="button" id="export" data-testid="export">Export</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice" hidden>
+    <span id="notice-text" role="status"></span>
+    <button type="button" id="revert-import" hidden>Revert import</button>
+    <button type="button" id="notice-close">Dismiss</button>
+  </div>
+  <div id="top-error"></div>
+
+  <main>
+    <div class="column entry">
+      <section class="panel" aria-labelledby="people-title">
+        <h2 id="people-title">People</h2>
+        <form id="person-form" class="row" novalidate>
+          <label class="visually-hidden" for="person-name">Name</label>
+          <input id="person-name" data-testid="person-name" placeholder="Name" maxlength="60" autocomplete="off">
+          <button type="submit" class="primary" data-testid="person-add">Add person</button>
+        </form>
+        <div id="person-error"></div>
+        <p id="people-empty" class="empty">Add everyone who is on the trip, one name at a time.</p>
+        <ul id="people" class="chips"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">Add an expense</h2>
+        <p id="form-empty" class="empty">Add at least one person above, then record what they paid.</p>
+        <form id="expense-form" autocomplete="off" novalidate>
+          <label class="field">Description
+            <input id="desc" data-testid="expense-desc" placeholder="Dinner, fuel, tickets" maxlength="120" autocomplete="off">
+          </label>
+          <div class="pair">
+            <label class="field">Amount
+              <input id="amount" data-testid="expense-amount" inputmode="decimal" placeholder="0.00" autocomplete="off">
+            </label>
+            <label class="field">Paid by
+              <select id="payer" data-testid="expense-payer"></select>
+            </label>
+          </div>
+          <label class="field">Split
+            <select id="mode" data-testid="split-mode">
+              <option value="equal">Equally</option>
+              <option value="weights">By weights (a couple counts as 2)</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Who shares it</legend>
+            <ul id="participants" class="participants"></ul>
+          </fieldset>
+          <div id="expense-error"></div>
+          <div class="row end">
+            <button type="button" id="cancel" hidden>Cancel</button>
+            <button type="submit" class="primary" id="save" data-testid="expense-save">Add expense</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div class="column results">
+      <section class="panel" aria-labelledby="balances-title">
+        <h2 id="balances-title">Balances</h2>
+        <p id="balances-empty" class="empty">Balances appear here once you add people.</p>
+        <ul id="balances" class="list"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="payments-title">
+        <h2 id="payments-title">Settle up</h2>
+        <p id="payments-empty" class="empty"></p>
+        <ol id="payments" class="list"></ol>
+      </section>
+
+      <section class="panel" aria-labelledby="expenses-title">
+        <div class="heading">
+          <h2 id="expenses-title">Expenses</h2>
+          <span id="total" class="muted"></span>
+        </div>
+        <div id="undo-bar" class="notice" hidden>
+          <span id="undo-text" role="status"></span>
+          <button type="button" id="undo" data-testid="undo">Undo</button>
+        </div>
+        <p id="expenses-empty" class="empty">No expenses yet. Fill in the expense form to record the first one.</p>
+        <ul id="expenses" class="list"></ul>
+      </section>
+    </div>
+  </main>
+
+  <noscript><p class="notice">This app needs JavaScript turned on.</p></noscript>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

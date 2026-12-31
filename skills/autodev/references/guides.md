@@ -23,7 +23,7 @@ Pick by the work, not by keywords. Use one guide per packet, two at most. A smal
 | New module boundary or public interface | `codebase-design` | strong |
 | Regression test or tested logic | `tdd` | standard |
 | Unknown library, API or format | `research` | cheap |
-| Before merging a feature or risky change | `code-review` | standard, or strong if risky |
+| Before merging work split among several workers, or a risky change | `code-review` | standard, or strong if risky |
 | Login, permissions, secrets, uploads, user input, exposed services | `owasp-security` | strong |
 | New screen, redesign, or "it looks bad" | `impeccable` | standard |
 | Polishing an existing screen | `better-ui` for surfaces and icons, `better-layout`, `better-typography`, `better-colors`, `better-motion`, `better-accessibility` | standard |

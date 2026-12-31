@@ -44,7 +44,11 @@ Next step:
 
 **Do it yourself** if it takes about five steps or fewer and needs no long output. Delegating would cost more than the work.
 
-**Delegate everything else** to the lowest sufficient tier:
+**Send it to one worker** if a single fresh context can hold the whole job, such as a small app, a feature in a few files or an ordinary fix. That worker builds it, tests it and looks for its own mistakes. Do not split such a job: every extra worker reads the same files again.
+
+**Split it** only when it does not fit one context, needs different tiers, or has large independent parts that save real time in parallel.
+
+Use the lowest sufficient tier:
 
 | Tier | Work | Effort |
 |---|---|---|
@@ -86,7 +90,7 @@ Save logs and screenshots and return only their paths. Do not launch other agent
 At the step limit, stop and report what you know.
 ```
 
-- One packet is one slice. Run dependent slices in sequence and independent slices in parallel, three at most.
+- One packet is one slice, and a slice is as large as one worker can finish. Run dependent slices in sequence and independent slices in parallel, three at most.
 - Parallel workers must never edit the same files. Give each its own worktree or branch.
 - Delegate the biggest uncertainty first, on one real case.
 - Send a small correction to the same worker if it can be resumed. Use a new worker for a new slice.

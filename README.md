@@ -45,7 +45,7 @@ flowchart LR
   F -- no --> B
 ```
 
-- **Spends less.** Workers start with a short brief and a fresh context, on the cheapest model that can do the job. Logs and long outputs stay out of the main chat.
+- **Aims to spend less.** Workers start with a short brief and a fresh context, on the cheapest model that can do the job. Small jobs go to one worker. Logs and long outputs stay out of the main chat.
 - **Escalates instead of looping.** After a second failure the work moves to a stronger model. After a third, you get two different approaches to choose from.
 - **Asks first, then works alone.** Before a new feature it asks a few questions at once, each with a recommended answer. Reply "yes" to accept them all.
 - **Tests with a budget.** It runs the test for the code it touched, and the full suite once before merging. Visual changes are judged from before and after screenshots.
@@ -104,6 +104,45 @@ skills/autodev/
     └── guides.json          list of guide sources
 ```
 
+## Evidence
+
+We gave `autodev` a one-page spec for a small HTML app: a [trip cost splitter](evidence/trip-splitter/SPEC.md) with exact cent rounding, settlement, undo, import and export. The same spec went to a single strong agent without the skill. Acceptance checks were written before any version existed, and the agents were not told about them.
+
+![The app built by the current version of autodev, desktop, light mode](evidence/trip-splitter/screenshots/desktop-light.png)
+
+| | One strong agent, no skill | autodev, first version | autodev, current version |
+|---|---|---|---|
+| Who did the work | 1 strong worker | 4 standard workers | 1 standard worker |
+| Acceptance checks passed | 32 of 32 | 32 of 32 | 32 of 32 |
+| Extra edge cases passed | 2 of 3 | 3 of 3 | 3 of 3 |
+| Worker tokens, as reported by the tool | 70,013 | 254,820 | 83,955 |
+| Worker time | 3 min 27 s | 4 min 2 s | 3 min 33 s |
+
+Strong was Claude Opus 5.6 and standard was Claude Sonnet, run as Claude Code subagents on 30 and 31 December 2026. Sonnet's list price was half of Opus's.
+
+**What we learned**
+
+- **The first version was wasteful.** It split a small app among several workers, and each one had to read the same files again. It used 3.6 times the tokens of the single agent, so it was not cheaper even at half the price.
+- **We changed the rule.** `autodev` now gives a job to one worker when one context can hold it, and splits only larger work. On the same spec, worker tokens fell by two thirds.
+- **Its review found real bugs.** In the first run a separate reviewer found five defects after the builder reported success, including data loss with two open tabs. All five were fixed.
+
+**What this does not prove**
+
+- It is one small app and one run per version. Results will vary.
+- The lead's own tokens and time are not included, because the lead ran inside a longer chat. The real cost of `autodev` is higher than the table shows. We did not measure cost in dollars.
+- The brief for the current version was written after the first run, so it asked for checks such as several open tabs. The three extra edge cases also come from that first review. Both favor `autodev`.
+- The larger, longer tasks that `autodev` is meant for have not been measured. Neither have other tools or model providers.
+
+You can repeat the checks. All three apps, the [results](evidence/trip-splitter/results.txt) and the scripts are in [`evidence/trip-splitter`](evidence/trip-splitter). With Playwright and Chromium installed:
+
+```bash
+cd evidence/trip-splitter
+node accept.cjs apps/current-version
+node replay.cjs apps/current-version
+```
+
+More screenshots: [desktop dark](evidence/trip-splitter/screenshots/desktop-dark.png), [mobile light](evidence/trip-splitter/screenshots/mobile-light.png), [mobile dark](evidence/trip-splitter/screenshots/mobile-dark.png).
+
 ## Status
 
-Early version. The guide updater has been tested on Linux. The workflow has not been benchmarked yet, so treat cost savings as the goal, not a measured result.
+Early version. The guide updater and the workflow have been tested on Linux. Treat lower cost as the goal, not a proven result.

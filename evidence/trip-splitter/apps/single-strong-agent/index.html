@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Trip splitter</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Trip splitter</h1>
+  <div id="data-tools" class="tools">
+    <button type="button" class="btn quiet" data-testid="export" id="export">Export</button>
+    <label class="btn quiet file">Import<input type="file" accept=".json,application/json" data-testid="import" id="import" class="hidden-input"></label>
+  </div>
+</header>
+<p id="notice" class="notice" hidden></p>
+<div id="data-error"></div>
+
+<main>
+  <div class="col">
+    <section aria-labelledby="h-people">
+      <h2 id="h-people">People</h2>
+      <form id="person-form" novalidate>
+        <label for="person-name">Name</label>
+        <div class="row">
+          <input id="person-name" data-testid="person-name" type="text" autocomplete="off">
+          <button class="btn" data-testid="person-add">Add</button>
+        </div>
+      </form>
+      <div id="person-error"></div>
+      <ul id="people" class="people"></ul>
+      <p id="people-empty" class="empty">Add everyone on the trip, including yourself.</p>
+    </section>
+
+    <section aria-labelledby="h-form">
+      <h2 id="h-form">Add an expense</h2>
+      <p id="form-empty" class="empty">Add people first. Then you can enter what they paid for.</p>
+      <form id="expense-form" novalidate hidden>
+        <div class="field">
+          <label for="desc">Description</label>
+          <input id="desc" data-testid="expense-desc" type="text" autocomplete="off" placeholder="Dinner, fuel, tickets">
+        </div>
+        <div class="pair">
+          <div class="field">
+            <label for="amount">Amount</label>
+            <input id="amount" data-testid="expense-amount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+          </div>
+          <div class="field">
+            <label for="payer">Paid by</label>
+            <select id="payer" data-testid="expense-payer"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="split">Split</label>
+          <select id="split" data-testid="split-mode">
+            <option value="equal">Equally</option>
+            <option value="weights">By weights</option>
+          </select>
+          <p id="weights-hint" class="hint" hidden>A couple that shares one entry counts as 2.</p>
+        </div>
+        <fieldset>
+          <legend>Split between</legend>
+          <ul id="parts" class="parts"></ul>
+        </fieldset>
+        <div id="expense-error"></div>
+        <div class="row end">
+          <button type="button" class="btn quiet" id="cancel" hidden>Cancel</button>
+          <button class="btn primary" data-testid="expense-save" id="save">Add expense</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="col">
+    <section aria-labelledby="h-balances">
+      <h2 id="h-balances">Balances</h2>
+      <p id="balances-empty" class="empty">Each person's balance appears here once you add people.</p>
+      <ul id="balances" class="balances"></ul>
+      <h3>Who pays whom</h3>
+      <p id="payments-empty" class="empty"></p>
+      <ul id="payments" class="payments"></ul>
+    </section>
+
+    <section aria-labelledby="h-expenses">
+      <div class="head"><h2 id="h-expenses">Expenses</h2><p id="total" class="total"></p></div>
+      <p id="expenses-empty" class="empty"></p>
+      <ul id="expenses" class="expenses"></ul>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast" role="region" aria-label="Undo" hidden>
+  <span id="toast-text"></span>
+  <button type="button" class="btn" id="undo" data-testid="undo">Undo</button>
+  <button type="button" class="btn quiet" id="dismiss">Dismiss</button>
+</div>
+<p id="status" class="sr" role="status"></p>
+<noscript><p class="notice">Trip splitter needs JavaScript.</p></noscript>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
