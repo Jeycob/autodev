@@ -49,6 +49,7 @@ flowchart LR
 - **Escalates instead of looping.** After a second failure the work moves to a stronger model. After a third, it switches to a different approach on its own and tells you which one.
 - **Asks once, then works alone.** Before a new feature it asks a few questions at once, each with a recommended answer. Reply "yes" to accept them all. After that it does not come back with requests to confirm, review or test. It decides, checks its own work and lists its decisions in the final report.
 - **Spends money only within a budget.** If the work needs a paid service, it asks for one amount at the start and reports what it spent.
+- **Makes a subscription last.** On a plan with usage limits it saves its state before a window runs out, continues after the reset, slows down when the week's allowance is going too fast, and never buys extra usage without a budget.
 - **Plans the shape of the code first.** The strong model names the files, functions, code to reuse and everything the change affects, in about 12 lines. A cheaper worker writes the code and simplifies its own diff once.
 - **Uses expert guides and carries out their advice.** You get the improved screen or code, not a list of suggestions.
 - **Keeps contexts small.** Main chat and workers have a size limit, because every step pays for the whole context again.
@@ -95,9 +96,12 @@ Nothing is required. To set your own rules, add them to the `AGENTS.md` or `CLAU
 - Test: `npm test`. Build: `npm run build`.
 - You may merge to main and deploy after the full test suite passes.
 - Budget for paid services: <amount> per task.
+- Usage limits: continue after a reset. Pause after two limit stops in 24 hours. Leave 10 % of the week unused.
 ```
 
 Without the merge line, `autodev` commits, pushes to a working branch and opens a pull request, but does not merge or deploy. It does not ask about it either. The report says that the work is ready to merge. Without a budget it uses nothing that costs money.
+
+The last line states what `autodev` does anyway on a plan with usage limits. Write it only to change it, for example `Usage limits: do not continue after a reset`.
 
 Deleting data, rewriting Git history, irreversible migrations and permission changes always need your own words. `autodev` does not stop to ask for them in the middle of the work. It takes a route that can be undone, or leaves the item open and names it in the report.
 
@@ -112,6 +116,31 @@ Deleting data, rewriting Git history, irreversible migrations and permission cha
 | Codex | `codex --sandbox workspace-write --ask-for-approval never`, or `approval_policy = "never"` with `sandbox_mode = "workspace-write"` in `config.toml`. |
 
 Each tool also has a mode that skips every check. Use that one only in a container or a virtual machine.
+
+### Run on a plan with usage limits
+
+Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, meter usage in windows: one allowance for about five hours and one for the week. `autodev` treats that allowance like a budget:
+
+- It commits every accepted slice and keeps the next step in `STATUS.md`, so a limit stop costs at most the step in progress. Near the end of a window it starts nothing large.
+- After the reset it continues from the next step without asking, and repeats nothing that is done.
+- It compares the used share of the week with the share of the week that has passed. More than 10 points ahead it saves: one worker at a time, the cheapest model wherever the plan is exact, and only what the result needs. More than 25 points ahead it pauses until the week has caught up. The last tenth of the week it leaves to you.
+- It saves on the number of items, not on their quality. Decisions, architecture and the judgment of a UI stay on the strong model, and every check still runs.
+- It never buys usage credits, a higher plan or a faster mode without a budget.
+
+The model knows these numbers only if the tool or you pass them on. Without numbers `autodev` counts limit stops: after the second one within 24 hours it finishes the item in progress and pauses until 24 hours after the first. The lines (85 % of a window, 10 and 25 points, two stops a day, the last tenth) are defaults chosen by judgment, not measured. Change them in your project instructions.
+
+What the tools do, as of December 2026:
+
+| Tool | Where the numbers are | After the limit resets |
+|---|---|---|
+| Claude Code in a terminal | `/usage`. A custom status line receives `rate_limits.five_hour` and `rate_limits.seven_day`, each with `used_percentage` and `resets_at`. | Since v2.1.234 an interactive session can wait and continue the interrupted task. `/rate-limit-options` starts or cancels the wait, and the setting `autoContinueAtUsageLimit` controls whether it starts by itself. |
+| Claude Code Desktop | The usage ring. | The session-limit card has the checkbox "Auto-continue when limits reset". |
+| Claude projects | Not passed to the agent, as far as we have seen. | A thread waits and continues by itself. "Continue threads automatically when usage limits reset" in the project settings turns that off. |
+| Codex | `/status` and the usage dashboard. | No automatic continuation that we know of, so send "continue". If the account holds credits, Codex can use them once the included limit is reached. |
+
+On Claude plans the window and the week are shared by all models, and the work Claude Code does to wrap up after a window's limit counts toward the week. Resuming a long conversation after a long break reads all of it again, which can take a large share of a window. That is why `autodev` keeps the main chat small and continues from a summary when the tool offers one.
+
+Sources: the Claude Code documentation on [usage limits](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit), [waiting for a reset](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset), [the status line](https://code.claude.com/docs/en/statusline#rate-limit-usage) and [projects](https://code.claude.com/docs/en/claude-projects#usage-limit-reached), and the [Codex pricing page](https://learn.chatgpt.com/docs/pricing).
 
 ### Make it the default in a repository
 
@@ -268,11 +297,25 @@ The rule "ask once, then work alone" came after the trials, so no full task has 
 
 With the current text the model asked for a budget when the cost appeared and kept working on the free items. The test shows that a cheap model reads the rule as intended. It does not show how a model behaves in the middle of real work.
 
+### A reading test: usage limits
+
+The rules for plans with usage limits were checked the same way. The cheapest model read the skill and said what the lead does in situations such as a window that is 88 % used before a large build, a week that is 22 or 35 points ahead, two limit stops on one day, an offer to buy usage credits, and a turn that starts after a reset.
+
+| | Previous text | Current text, two runs each |
+|---|---|---|
+| Eleven situations with options, first round | 9 | 11 and 10 |
+| The same with harder options, second round | 9 | 11 and 10 |
+| Eight situations answered in its own words | 6, one more in part | 8 and 8 |
+
+The previous text had no such rules, and the model still chose well in most situations once it saw the numbers. What the rules add is fixed lines: without them the model kept working after two limit stops in one day, and had no set point at which to save or to pause. The two misses with the current text were the rule about the last tenth of the week and one request to confirm a "spend what it takes" from the user. Both rules were reworded after the miss. The second has not been tested again.
+
+This is a reading test. In most tools the model does not see the usage numbers unless you pass them on, and no real task has run under these rules yet.
+
 None of the trials covers other tools or model providers.
 
 ## Status
 
-Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. OpenCode 2.4.2 lists the skill from a project's `.claude/skills/` and from the user-level `~/.config/opencode/skills/`, but no full task has been run there yet. The rule to ask once and then work alone has passed a reading test only. Treat lower cost as the goal, not a proven result.
+Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. OpenCode 2.4.2 lists the skill from a project's `.claude/skills/` and from the user-level `~/.config/opencode/skills/`, but no full task has been run there yet. The rules to ask once and to pace a plan's usage limits have passed reading tests only. Treat lower cost as the goal, not a proven result.
 
 ## License
 

@@ -36,6 +36,7 @@ Out of scope:
 Items: [ ] 1 ...  [ ] 2 ...
 Decided by me:
 Budget: agreed and spent, if the work costs money
+Usage: limit stops with their time, if the plan has usage limits
 Running: worker, job, branch
 Next step:
 ```
@@ -122,7 +123,7 @@ Keep the last ten steps for the checks, the simplify pass and the report. At the
 
 When the user complains again about something already reported as done, do not start another small tweak. Have the strong tier find out why the last fix did not work, then have the cause fixed everywhere it appears.
 
-## 5. Wait and manage context
+## 5. Wait, manage context and usage
 
 - Start a long job once. Then wait for its notification or make one blocking wait call. Never use `sleep` loops or repeated status checks, for jobs or for workers.
 - While waiting, prepare the next packet or review a finished one.
@@ -133,6 +134,21 @@ When the user complains again about something already reported as done, do not s
 - Do not change the model or the list of tools in the middle of a chat. That throws away the provider's cache of everything so far.
 - From testers and other agents, take in only confirmed defects with reproduction steps.
 
+**On a plan with usage limits.** Many subscriptions meter usage instead of charging per token: one allowance for a short window (five hours on Claude and Codex plans) and one for the week, both spent by the same work. The aim is the best result for the allowance. The rules above matter more here, because the lead's own steps and parallel workers use it up fastest.
+
+- **Know the state.** Use the numbers the host or the user gives you: the used share and the reset time of the window and of the week. Look at them at the start, before each packet and after it. Without numbers, do not guess them. The host's limit messages are then the only signal.
+- **Expect a stop at any step.** Commit every accepted slice and keep "Next step" in `STATUS.md` current, so that a stop costs at most the step in progress. When about 85 % of the window is used, or the host warns you or says that it is wrapping up, start nothing that cannot finish in what is left of it: accept or park what is running, commit, update `STATUS.md`, compact, and use what is left for small items.
+- **Continue after the reset.** A limit stop does not end the task and is no reason to ask. If the host continues by itself, let it. If it does not, schedule one continuation shortly after the reset where the host has a scheduler, and otherwise give the reset time in the report. Then go on from "Next step": look at `git status` for half-finished edits, repeat nothing that is done, and take a summary of the conversation over the whole of it if the host offers the choice.
+- **Pace the week.** Compare the used share of the weekly allowance with the share of the week that has passed: 62 % used after 40 % of the week is 22 points ahead. Apply the first line that fits:
+  - Less than 10 % of the weekly allowance is left: finish the item in progress and pause until the weekly reset, even if you are not ahead. The last tenth is for the user's own work.
+  - More than 25 points ahead: finish the item in progress, pause, and continue the same way as after a reset once you are no more than 10 points ahead.
+  - More than 10 points ahead: save. Finish the item in progress, then do only what the result needs, with one worker at a time and the cheap tier wherever the Shape is complete.
+  - Otherwise: work normally.
+  - No numbers: write each limit stop on the task card. After the second stop within 24 hours, finish the item in progress and pause until 24 hours after the first.
+- **Save on quantity, not on quality.** The allowance decides how many items run now. It never lowers the bar for an item: decisions, architecture and the judgment of a UI stay on the strong tier, and every check that `references/verify.md` asks for still runs.
+- **The user's words come first.** A deadline or "spend it" lifts the pacing, and you do not ask for it again. "Stop at the end of the window" or "do not continue" ("nepokračuj") means no continuation after a reset.
+- **Never buy more.** Usage credits, a higher plan, a faster mode or an API key as a fallback cost money and need a budget (section 6). If the host offers one at the limit, decline and wait for the reset.
+
 ## 6. Questions and permissions
 
 **Ask once, at the start.** Before the first change, send one message with everything you need from the user: the questions from section 1, a budget if the work may cost money, and consent for any step from the "only with the user's own words" list below that the task clearly needs. If nothing is open, ask nothing and start. Meanwhile work on whatever does not depend on the answers. If no answer comes, continue with your recommendations for everything that can be undone, spend nothing and skip the steps that need consent.
@@ -142,14 +158,14 @@ When the user complains again about something already reported as done, do not s
 - **Without asking:** edits, commits, pushes to a working branch, pull requests, builds, tests, previews, and cleanup of your own temporary files.
 - **If the user or the project instructions permit it:** merging to the main branch and deploying. Only the lead does this, once per task. Before it, the full test suite passed on that exact revision, you saw the result, and the previous version is saved. After it, check the main scenario on the live system. If the check fails, roll back immediately. Without the permission, leave the work ready to merge and say so in the report.
 - **Only with the user's own words:** deleting data or other people's work, rewriting Git history, irreversible migrations, permission changes. Do not stop to ask in the middle of the work. Take a route that can be undone (a copy, a new branch, a backup before the migration), or leave the item open and say in the report what it needs.
-- **Money:** anything that creates a new charge needs a budget from the user: a paid service or API, a model or provider beyond those already set up, cloud resources, a purchase. Ask for one amount for the whole task in the opening round. Within it, spend without asking and report the total. A cost that appears later is the only reason to write to the user during the work: one message with the amount, what it buys and the free alternative. Do not wait for the reply. Continue with everything that costs nothing.
+- **Money:** anything that creates a new charge needs a budget from the user: a paid service or API, a model or provider beyond those already set up, cloud resources, a purchase, or more usage once a plan's limit is reached. Ask for one amount for the whole task in the opening round. Within it, spend without asking and report the total. A cost that appears later is the only reason to write to the user during the work: one message with the amount, what it buys and the free alternative. Do not wait for the reply. Continue with everything that costs nothing.
 - **The tool's own prompts:** run commands so that nothing waits for input: non-interactive flags, no pagers or editors, inside the working tree. If the tool asks the user to allow routine commands, name the setting that stops it, once, in the opening message or the report. Do not change permission settings yourself.
 - "Do nothing yet" ("zatím nic nedělej") and "do not deploy" ("nenasazuj") override everything above. Never print or store secrets or put them in a packet.
 
 ## 7. Report
 
-"Continue" ("pokračuj") means the first open item in `STATUS.md`. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
+"Continue" ("pokračuj") means the first open item in `STATUS.md`. So does a turn that starts after a usage limit has reset. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
 
-Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, the tests added and removed, and the cost if the host shows it.
+Do not stop while there is an item you can still do, unless section 5 tells you to pause for a usage limit. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, the tests added and removed, and the cost if the host shows it. On a plan with usage limits, add the limit stops and what you put off because of the pace.
 
 Say "done" only when every item is complete and the evidence comes from the delivered revision.
