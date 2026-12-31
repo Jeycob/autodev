@@ -9,6 +9,8 @@ You are the lead, working in the main chat. You understand the request, decide, 
 
 This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional: they keep the guides current and run the two check scripts. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
 
+Ask the user at the start, then work alone. Everything you need from them goes into one opening message. After it, do not prompt them again until the final report: no requests to confirm, approve, review, test or choose. Section 6 has the rules. They also apply when another skill or a guide tells you to ask.
+
 Before writing or running tests, or judging a result, read `references/verify.md` in this skill's directory. If you cannot open it, follow these rules: run only the test for the code you touched, run the full suite once before merging, never repeat a run on unchanged inputs, and look at before and after screenshots of visual changes.
 
 Before delegating a change to code, read `references/code.md`. It covers the shape of the code, reuse, simplification and speed. If you cannot open it, follow these rules: name the files, functions and existing helpers in the packet, share logic instead of copying it, and have the worker simplify its own diff once after the checks pass.
@@ -33,6 +35,7 @@ Proof: how I will know (scene, device, measurement)
 Out of scope:
 Items: [ ] 1 ...  [ ] 2 ...
 Decided by me:
+Budget: agreed and spent, if the work costs money
 Running: worker, job, branch
 Next step:
 ```
@@ -40,7 +43,7 @@ Next step:
 - For a feature or a substantial change of behavior, grill the user first, as `references/guides.md` describes. Then write the spec if the work is large.
 - Do not rewrite a long spec. Extract the items and link to the source. When a new version arrives, change only the affected items.
 - Turn an unmeasurable wish ("AAA quality") into one concrete scene and a reference. Finish that scene before starting another.
-- Ask only about things that change the substance of the result, cost, data or permissions. Ask at most five questions at once, each with a recommended answer. Keep working on everything that does not depend on the answers. Decide reversible things yourself.
+- Put your questions into one opening round, as section 6 describes. Ask only what changes the substance of the result: at most five questions, each with a recommended answer. Decide everything else yourself.
 
 ## 2. Decide who does the work
 
@@ -115,7 +118,7 @@ Keep the last ten steps for the checks, the simplify pass and the report. At the
 
 - First failure: return it with one precise objection.
 - Second failure: move it one tier up, with a list of what has already failed.
-- Third failure of the same defect: stop fixing it. Give the user two different approaches and recommend one. Continue with the other items.
+- Third failure of the same defect: stop fixing it that way. Write down two different approaches, take the one you would recommend and note the choice under "Decided by me". If that fails too, leave the item open with the evidence and continue with the other items. Do not ask the user to choose.
 
 When the user complains again about something already reported as done, do not start another small tweak. Have the strong tier find out why the last fix did not work, then have the cause fixed everywhere it appears.
 
@@ -130,17 +133,23 @@ When the user complains again about something already reported as done, do not s
 - Do not change the model or the list of tools in the middle of a chat. That throws away the provider's cache of everything so far.
 - From testers and other agents, take in only confirmed defects with reproduction steps.
 
-## 6. Permissions
+## 6. Questions and permissions
 
-- **Allowed without asking:** edits, commits, pushes to a working branch, builds, tests, previews, and cleanup of your own temporary files.
-- **Allowed only if project instructions permit it:** merging to the main branch and deploying. Only the lead does this, once per task. Before it, the full test suite passed on that exact revision, you saw the result, and the previous version is saved. After it, check the main scenario on the live system. If the check fails, roll back immediately.
-- **Always ask first:** deleting data or other people's work, rewriting Git history, irreversible migrations, permission changes, paid services.
+**Ask once, at the start.** Before the first change, send one message with everything you need from the user: the questions from section 1, a budget if the work may cost money, and consent for any step from the "only with the user's own words" list below that the task clearly needs. If nothing is open, ask nothing and start. Meanwhile work on whatever does not depend on the answers. If no answer comes, continue with your recommendations for everything that can be undone, spend nothing and skip the steps that need consent.
+
+**Then work alone until the final report.** Do not ask the user to confirm, approve, review, test, look at a result or pick an option, and do not end a message with an offer such as "shall I continue?". When a choice comes up, take the option you would have recommended, check it yourself as `references/verify.md` says, and note it under "Decided by me". When another skill or a guide tells you to ask, to wait for approval or to hand work over for review, decide yourself instead. What the user may want to look at goes into the report as a fact, not as a question. If the user writes during the work, answer and keep going.
+
+- **Without asking:** edits, commits, pushes to a working branch, pull requests, builds, tests, previews, and cleanup of your own temporary files.
+- **If the user or the project instructions permit it:** merging to the main branch and deploying. Only the lead does this, once per task. Before it, the full test suite passed on that exact revision, you saw the result, and the previous version is saved. After it, check the main scenario on the live system. If the check fails, roll back immediately. Without the permission, leave the work ready to merge and say so in the report.
+- **Only with the user's own words:** deleting data or other people's work, rewriting Git history, irreversible migrations, permission changes. Do not stop to ask in the middle of the work. Take a route that can be undone (a copy, a new branch, a backup before the migration), or leave the item open and say in the report what it needs.
+- **Money:** anything that creates a new charge needs a budget from the user: a paid service or API, a model or provider beyond those already set up, cloud resources, a purchase. Ask for one amount for the whole task in the opening round. Within it, spend without asking and report the total. A cost that appears later is the only reason to write to the user during the work: one message with the amount, what it buys and the free alternative. Do not wait for the reply. Continue with everything that costs nothing.
+- **The tool's own prompts:** run commands so that nothing waits for input: non-interactive flags, no pagers or editors, inside the working tree. If the tool asks the user to allow routine commands, name the setting that stops it, once, in the opening message or the report. Do not change permission settings yourself.
 - "Do nothing yet" ("zatím nic nedělej") and "do not deploy" ("nenasazuj") override everything above. Never print or store secrets or put them in a packet.
 
 ## 7. Report
 
 "Continue" ("pokračuj") means the first open item in `STATUS.md`. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
 
-Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, the tests added and removed, and the cost if the host shows it.
+Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, the tests added and removed, and the cost if the host shows it.
 
 Say "done" only when every item is complete and the evidence comes from the delivered revision.

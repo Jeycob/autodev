@@ -46,8 +46,9 @@ flowchart LR
 ```
 
 - **Aims to spend less.** Workers start with a short brief and a fresh context, on the cheapest model that can do the job. Small jobs go to one worker. Logs and long outputs stay out of the main chat.
-- **Escalates instead of looping.** After a second failure the work moves to a stronger model. After a third, you get two different approaches to choose from.
-- **Asks first, then works alone.** Before a new feature it asks a few questions at once, each with a recommended answer. Reply "yes" to accept them all.
+- **Escalates instead of looping.** After a second failure the work moves to a stronger model. After a third, it switches to a different approach on its own and tells you which one.
+- **Asks once, then works alone.** Before a new feature it asks a few questions at once, each with a recommended answer. Reply "yes" to accept them all. After that it does not come back with requests to confirm, review or test. It decides, checks its own work and lists its decisions in the final report.
+- **Spends money only within a budget.** If the work needs a paid service, it asks for one amount at the start and reports what it spent.
 - **Plans the shape of the code first.** The strong model names the files, functions, code to reuse and everything the change affects, in about 12 lines. A cheaper worker writes the code and simplifies its own diff once.
 - **Uses expert guides and carries out their advice.** You get the improved screen or code, not a list of suggestions.
 - **Keeps contexts small.** Main chat and workers have a size limit, because every step pays for the whole context again.
@@ -93,9 +94,24 @@ Nothing is required. To set your own rules, add them to the `AGENTS.md` or `CLAU
 - Cheap work: <model>. Standard work: <model>. Strong work: <model>.
 - Test: `npm test`. Build: `npm run build`.
 - You may merge to main and deploy after the full test suite passes.
+- Budget for paid services: <amount> per task.
 ```
 
-Without that last line, `autodev` commits and pushes to a working branch but does not merge or deploy.
+Without the merge line, `autodev` commits, pushes to a working branch and opens a pull request, but does not merge or deploy. It does not ask about it either. The report says that the work is ready to merge. Without a budget it uses nothing that costs money.
+
+Deleting data, rewriting Git history, irreversible migrations and permission changes always need your own words. `autodev` does not stop to ask for them in the middle of the work. It takes a route that can be undone, or leaves the item open and names it in the report.
+
+### Run without prompts
+
+`autodev` tells the model not to ask. The tool it runs in has approval prompts of its own, and only you can change those. As of December 2026:
+
+| Tool | What stops the prompts |
+|---|---|
+| Claude Code | List routine commands under `permissions.allow` in `.claude/settings.json`, for example `"Bash(npm run *)"` and `"Bash(git commit *)"`. Project rules apply once you trust the folder. For a whole session, start with `claude --permission-mode acceptEdits` (file edits without prompts) or `claude --permission-mode auto` (a classifier reviews each action in the background). |
+| OpenCode | Version 2 allows edits and shell commands by default and asks only before it reads `.env` files. If your setup asks more often, look at the rules under `permissions` in `opencode.json`. |
+| Codex | `codex --sandbox workspace-write --ask-for-approval never`, or `approval_policy = "never"` with `sandbox_mode = "workspace-write"` in `config.toml`. |
+
+Each tool also has a mode that skips every check. Use that one only in a container or a virtual machine.
 
 ### Make it the default in a repository
 
@@ -112,7 +128,7 @@ Then put this at the top of `AGENTS.md`, followed by your own rules from above:
 ```markdown
 These instructions are for the main chat. A subagent follows only its packet.
 
-For every request to build, fix, improve or investigate something, load the `autodev` skill first and work as the lead. If another skill conflicts with it on scope, delegation, waiting or the number of tests, `autodev` wins. The user's instructions always take precedence.
+For every request to build, fix, improve or investigate something, load the `autodev` skill first and work as the lead. If another skill conflicts with it on scope, delegation, waiting, questions to the user or the number of tests, `autodev` wins. The user's instructions always take precedence.
 ```
 
 Claude Code reads `CLAUDE.md` instead. Create it with the single line `@AGENTS.md`.
@@ -134,7 +150,7 @@ skills/autodev/
 
 ## Evidence
 
-Two trials, one small and one in a large codebase. Both are single runs, so read them as examples, not as a benchmark.
+Four trials, one on a small app and three in a large codebase. Each is one or two runs, so read them as examples, not as a benchmark.
 
 ### Trial 1: a small app from scratch
 
@@ -241,11 +257,22 @@ We also measured the same app's test suite and history, to see what a script can
 
 **Limits of trial 4:** these are two runs of one feature, built from a brief that the lead had refined over three earlier runs. The lead's tokens are not included. The two cheap runs shared one machine, which made them slower. The cheapest model here was Claude Haiku, and a cheap model from another provider may need more help. The two scripts were tested on Linux only.
 
+### A reading test: when does it ask?
+
+The rule "ask once, then work alone" came after the trials, so no full task has run with it yet. As a first check, the cheapest model read the skill and chose the lead's next step in ten situations, such as a third failed fix, an unexpected cost, a history rewrite, a guide that says "ask the user", and a result nobody has judged yet.
+
+| | Previous text | Current text, two runs |
+|---|---|---|
+| Asks in the opening round | yes | yes |
+| Stops to ask in the nine later situations | 5 | 0 and 0 |
+
+With the current text the model asked for a budget when the cost appeared and kept working on the free items. The test shows that a cheap model reads the rule as intended. It does not show how a model behaves in the middle of real work.
+
 None of the trials covers other tools or model providers.
 
 ## Status
 
-Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. OpenCode 2.4.2 lists the skill from a project's `.claude/skills/` and from the user-level `~/.config/opencode/skills/`, but no full task has been run there yet. Treat lower cost as the goal, not a proven result.
+Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. OpenCode 2.4.2 lists the skill from a project's `.claude/skills/` and from the user-level `~/.config/opencode/skills/`, but no full task has been run there yet. The rule to ask once and then work alone has passed a reading test only. Treat lower cost as the goal, not a proven result.
 
 ## License
 

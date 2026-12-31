@@ -1,6 +1,8 @@
 # Verify
 
-A check must answer one question: did the user get what they asked for? For visual work, a passing test does not answer it until someone has looked at the result.
+A check must answer one question: did the user get what they asked for? For visual work, a passing test does not answer it until you, or a model that can read images, have looked at the result.
+
+You do the checking. Never hand a check to the user during the work: no "please test", "please look" or "please confirm". What you could not check goes into the report as unverified, with the reason and the path to the evidence.
 
 ## Run budget
 
@@ -14,7 +16,7 @@ A check must answer one question: did the user get what they asked for? For visu
 - After a failure, fix the cause and rerun only what failed.
 - Classify each failure as product, test or environment. Retry an environment failure once, then report it and continue with other work.
 - Build once. Use the same build for tests, screenshots and the preview.
-- Never skip checks the project requires. If they are slow, propose how to speed them up.
+- Never skip checks the project requires. If they are slow, say in the report how to speed them up.
 - Run every check through `node scripts/check.mjs -- <command>` from this skill's directory. It prints only the failures and the totals, keeps the full log in a file, and does not rerun a command that already passed on the same tree. One unfiltered test log can be larger than a worker's whole context. Without Node, send the output to a file and print its last 20 lines.
 - Run the cheapest check first: format and types, then the test, then the build, then the browser. Stop at the first failure.
 
@@ -52,11 +54,11 @@ Give each important scene a short contract: its address, up to five things that 
 5. Color thresholds, pixel counts and scores can detect regressions. They do not prove quality.
 6. Measure performance on the target device. Software rendering says nothing about real GPU performance, so mark that item unverified. For a GPU run, record the graphics card name from the result.
 
-If your model cannot read images, pass both images to one that can. If none is available, show them to the user and leave the item open.
+If your model cannot read images, pass both images to one that can. If none is available, mark the item unverified and put the paths of both images in the report. Do not ask the user to judge them during the work.
 
 ## Consolidating tests
 
-Do this as a separate task, never in the middle of a feature. Propose it when the fast suite takes over a minute, when many tests assert on source text, or when test files are named after versions or project phases.
+Do this as a separate task, never in the middle of a feature. Suggest it in the final report when the fast suite takes over a minute, when many tests assert on source text, or when test files are named after versions or project phases.
 
 1. Time the full suite with the runner's own report. List the slowest tests, the tests that assert on source text and the files that check the same thing, and read only those. Speed comes from the few slow tests and upkeep from the tests that pin wording or structure, so plan the two separately.
 2. For each file, write down the behavior that only it protects. That behavior must stay protected.
