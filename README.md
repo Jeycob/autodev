@@ -48,6 +48,9 @@ flowchart LR
 - **Aims to spend less.** Workers start with a short brief and a fresh context, on the cheapest model that can do the job. Small jobs go to one worker. Logs and long outputs stay out of the main chat.
 - **Escalates instead of looping.** After a second failure the work moves to a stronger model. After a third, you get two different approaches to choose from.
 - **Asks first, then works alone.** Before a new feature it asks a few questions at once, each with a recommended answer. Reply "yes" to accept them all.
+- **Plans the shape of the code first.** The strong model names the files, functions, code to reuse and everything the change affects, in about 12 lines. A cheaper worker writes the code and simplifies its own diff once.
+- **Uses expert guides and carries out their advice.** You get the improved screen or code, not a list of suggestions.
+- **Keeps contexts small.** Main chat and workers have a size limit, because every step pays for the whole context again.
 - **Tests with a budget.** It runs the test for the code it touched, and the full suite once before merging. Visual changes are judged from before and after screenshots.
 - **Remembers where it stopped.** Larger tasks keep a short `STATUS.md`, so "continue" works in a new chat.
 
@@ -97,6 +100,7 @@ Without that last line, `autodev` commits and pushes to a working branch but doe
 ```text
 skills/autodev/
 ├── SKILL.md                 how the lead works
+├── references/code.md       shape, reuse, simplification and speed of code
 ├── references/verify.md     what to test and when to stop testing
 ├── references/guides.md     which guide fits which work
 └── scripts/
@@ -170,7 +174,25 @@ The second trial added a feature to a copy of a private WebGL app with about 110
 - The acceptance checks were written before the builders started. One technical correction followed after the map showed that the app does not update its URL in automated browsers. The `autodev` builder was told about this and the other two were not.
 - The app is private, so its code, spec and screenshots are not published here.
 
-Neither trial covers other tools or model providers.
+### Trial 3: cleaner code
+
+Trials 1 and 2 showed no gain in code quality. In trial 2 all three versions copied the logic of an existing dialog instead of sharing it. We added rules for the shape of the code (`references/code.md`) and built the same feature again, twice.
+
+| | autodev, trial 2 | New rules, first run | New rules, second run |
+|---|---|---|---|
+| Acceptance checks passed | 23 of 23 | 23 of 23 | 23 of 23 |
+| Dialog logic | copied | shared by both dialogs | shared by both dialogs |
+| Input leaking behind the dialog | none found | at least 2 cases, needed a second round | none found |
+| Tokens weighted by list price, strong agent in trial 2 = 100 | 34 | 54, with the second round | 37 |
+
+- **The code became easier to maintain.** A strong model that did not know which version was which ranked the first run above both the strong agent and the old `autodev` for maintainability, and below both for correctness. The second run was not part of that review.
+- **Clean structure did not prevent missed edges.** The first run forgot listeners elsewhere in the app. The rule that the lead must search for everything a change affects came from that, and the second run needed no second round.
+- **The next change was slightly cheaper.** The cheapest model made the same follow-up change twice on the old code and twice on the first run's code. All four passed 9 of 9 checks. It used 67,000 tokens on average instead of 78,000.
+- **A guide was carried out, not just quoted.** With `improve-codebase-architecture`, a strong worker chose one improvement by itself and moved the keyboard rules of four mobile panels into one module. The 23 checks still passed, and a keyboard walk through the panels gave the same result before and after.
+
+**Limits of trial 3:** these are one or two runs per version, on the same feature that taught us the rules, so the result favors them. The runs reused the code map from trial 2, and its cost is included. The follow-up change touched both dialogs, which suits shared code. The lead's tokens are not included. Speed of the finished code was not measured, because this feature has no hot path.
+
+None of the trials covers other tools or model providers.
 
 ## Status
 

@@ -11,7 +11,9 @@ This skill works with any model, provider and coding tool, and needs no other sk
 
 Before writing or running tests, or judging a result, read `references/verify.md` in this skill's directory. If you cannot open it, follow these rules: run only the test for the code you touched, run the full suite once before merging, never repeat a run on unchanged inputs, and look at before and after screenshots of visual changes.
 
-For specialist work, use the expert guides listed in `references/guides.md`: planning a feature, specs, architecture, hard bugs, UI, text, 3D, Rust, security, review. Read that file once per task, unless the task is a question or a small obvious change. Choose the guides yourself. The user does not name them.
+Before delegating a change to code, read `references/code.md`. It covers the shape of the code, reuse, simplification and speed. If you cannot open it, follow these rules: name the files, functions and existing helpers in the packet, share logic instead of copying it, and have the worker simplify its own diff once after the checks pass.
+
+For specialist work, use the expert guides listed in `references/guides.md`: planning a feature, specs, architecture, hard bugs, UI, text, 3D, Rust, security, review. Read that file once per task, unless the task is a question or a small obvious change. Choose the guides yourself and carry out what they recommend. The user does not name them and does not want a list of suggestions to approve.
 
 ## 1. Classify the request
 
@@ -46,7 +48,7 @@ Next step:
 
 **Send it to one worker** if a single fresh context can hold the whole job, such as a small app, a feature in a few files or an ordinary fix. That worker builds it, tests it and looks for its own mistakes. Do not split such a job: every extra worker reads the same files again.
 
-**Map a large codebase first.** If the places to change are not known, send one cheap worker to find them. It returns files, line numbers and traps, at most 45 lines. Save that map as a file and give the builder its path, so the more expensive worker does not search.
+**Map a large codebase first.** If the places to change are not known, send one cheap worker to find them. It returns files, line numbers, traps, and existing code that already does part of the job, at most 45 lines. Save that map as a file and give the builder its path, so the more expensive worker does not search. Facts that later tasks will need go into the project map described in `references/code.md`.
 
 **Split it** only when it does not fit one context, needs different tiers, or has large independent parts that save real time in parallel.
 
@@ -81,14 +83,17 @@ A worker cannot see this chat. Send only this, 40 lines at most:
 Goal: one result
 Why: one sentence, quoting the user's complaint verbatim
 Where: files and lines, base revision, working tree
+Shape: files, functions, what to reuse, extract and delete (see code.md)
 May change:            Must not change:
 Done when: an observable condition
 Check: one specific command or scene
 Step limit: cheap 20, standard 60, strong 40
-Rules: the relevant lines from verify.md, if the worker writes or runs tests
+Rules: the worker rules from code.md, and the relevant lines from verify.md
 Read first: path to one guide, if one fits
-Return at most 15 lines: result, changed files, commit, evidence, what remains.
+After the checks pass, simplify your own diff once.
+Return at most 15 lines: result, changed files, commit, evidence, guide used and what it changed, what remains.
 Save logs and screenshots and return only their paths. Do not launch other agents.
+Search first and read only the ranges you need. Do not print long output.
 At the step limit, stop and report what you know.
 ```
 
@@ -99,7 +104,7 @@ At the step limit, stop and report what you know.
 
 ## 4. Accept or reject the result
 
-1. Compare the return with "Done when". Inspect the diff and the evidence, not the worker's full transcript.
+1. Compare the return with "Done when". Inspect the evidence and the diff, not the worker's full transcript. Start with the list of changed files and read the parts that carry the decision. Return copied logic, a large file that kept growing, and layers nobody needs, as one objection.
 2. For visual work, look at the before and after screenshots yourself. Do not accept "done" without evidence.
 3. Integrate the accepted slice, update `STATUS.md` and send the next packet.
 
@@ -115,8 +120,11 @@ When the user complains again about something already reported as done, do not s
 
 - Start a long job once. Then wait for its notification or make one blocking wait call. Never use `sleep` loops or repeated status checks, for jobs or for workers.
 - While waiting, prepare the next packet or review a finished one.
-- The main chat may hold a larger context because it takes few steps. Keep the request, decisions and results in it. Keep logs, whole files and work transcripts out.
-- Compact after a completed item, or at half of the model's context window, always after updating `STATUS.md`. Suggest a new chat for an unrelated topic.
+- Every step sends the whole context again, so a long context makes each step slower and more expensive. Keep it small on purpose.
+- **Main chat:** keep the request, decisions and results in it. Keep logs, whole files, long diffs and work transcripts out. Update `STATUS.md` and compact after a completed item, and at the latest at half of the context window or about 150,000 tokens, whichever comes first. For an unrelated topic, or when the task is finished, suggest a new chat that starts from `STATUS.md`.
+- **Workers:** size a packet to stay under about 100,000 tokens or half the window, whichever is less. A worker that gets there commits, reports in 15 lines what is done and what remains, and a fresh worker continues from that report.
+- Resume a worker for a correction while its context is small. Otherwise a fresh worker with the diff is cheaper.
+- Do not change the model or the list of tools in the middle of a chat. That throws away the provider's cache of everything so far.
 - From testers and other agents, take in only confirmed defects with reproduction steps.
 
 ## 6. Permissions
@@ -130,6 +138,6 @@ When the user complains again about something already reported as done, do not s
 
 "Continue" ("pokračuj") means the first open item in `STATUS.md`. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
 
-Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what is unverified, and what you need from the user. Add the number of packets per tier, and the cost if the host shows it.
+Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, and the cost if the host shows it.
 
 Say "done" only when every item is complete and the evidence comes from the delivered revision.

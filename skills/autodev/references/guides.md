@@ -10,7 +10,7 @@ Guides are specialist skills by other authors, kept as plain files in a local li
 
 ## Choose
 
-Pick by the work, not by keywords. Use one guide per packet, two at most. A small change with an obvious solution needs none.
+Pick by the work, not by keywords. Use one guide per packet, two at most, and only the parts the packet needs. A small change with an obvious solution needs none.
 
 | Situation | Guide | Who reads it |
 |---|---|---|
@@ -19,13 +19,14 @@ Pick by the work, not by keywords. Use one guide per packet, two at most. A smal
 | A spec with tickets exists | `implement-spec` | lead |
 | The design question is easier to see than to discuss | `prototype` | standard |
 | Bug whose cause is not obvious, or a performance regression | `diagnosing-bugs` | standard or strong |
-| User asks to improve the architecture, or fixes keep spreading over many files | `improve-codebase-architecture`, with `codebase-design` | strong |
+| User asks to improve the code or architecture, the same fix is needed in a third place, or a change keeps spreading over many files | `improve-codebase-architecture`, with `codebase-design` | strong |
 | New module boundary or public interface | `codebase-design` | strong |
 | Regression test or tested logic | `tdd` | standard |
 | Unknown library, API or format | `research` | cheap |
 | Before merging work split among several workers, or a risky change | `code-review` | standard, or strong if risky |
 | Login, permissions, secrets, uploads, user input, exposed services | `owasp-security` | strong |
 | New screen, redesign, or "it looks bad" | `impeccable` | standard |
+| New control, dialog or panel in an existing design | `better-ui`, plus `better-accessibility` if it handles focus or keyboard | standard |
 | Polishing an existing screen | `better-ui` for surfaces and icons, `better-layout`, `better-typography`, `better-colors`, `better-motion`, `better-accessibility` | standard |
 | Full review of an interface | `better-interface`; `interface-review` for a diff | standard |
 | Labels, errors, empty states | `better-writing` | standard |
@@ -38,6 +39,16 @@ Pick by the work, not by keywords. Use one guide per packet, two at most. A smal
 | Editing a skill, `AGENTS.md` or `CLAUDE.md` | `writing-for-agents` | standard |
 
 `impeccable` and the `better-*` guides overlap. Use `impeccable` to set the direction of a screen and `better-*` for exact details. Never give both to one packet.
+
+## Use the result
+
+Guides exist to change the product. Several of them end with a report or a question, so apply these rules instead:
+
+1. **Carry it out.** The worker fixes what the guide finds within the packet's scope, in the same run. It returns what it changed, not a list of advice.
+2. **UI:** every task that changes what the user sees gets a UI guide. The worker builds, takes screenshots at mobile and desktop width, compares them with the guide once, and fixes the differences. The project's existing look wins over the guide's taste.
+3. **Code base:** let the guide choose the one improvement with the most value in the area being worked on. Make it in its own commit, with behavior unchanged and the same checks passing before and after. Do not produce the HTML report and do not ask which candidate to explore. Take the next candidate only if the user asked for a wider cleanup.
+4. **Decide yourself** when the change can be undone and keeps behavior the user approved. **Ask** only when it would change that behavior, stored data, a public interface or an approved look, or would be larger than the task itself. In that case finish the task first and offer the improvement in two sentences.
+5. Do not run a guide just to have used one. If it changed nothing, say so.
 
 ## Adapt
 
