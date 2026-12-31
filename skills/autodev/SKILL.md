@@ -46,6 +46,8 @@ Next step:
 
 **Send it to one worker** if a single fresh context can hold the whole job, such as a small app, a feature in a few files or an ordinary fix. That worker builds it, tests it and looks for its own mistakes. Do not split such a job: every extra worker reads the same files again.
 
+**Map a large codebase first.** If the places to change are not known, send one cheap worker to find them. It returns files, line numbers and traps, at most 45 lines. Save that map as a file and give the builder its path, so the more expensive worker does not search.
+
 **Split it** only when it does not fit one context, needs different tiers, or has large independent parts that save real time in parallel.
 
 Use the lowest sufficient tier:

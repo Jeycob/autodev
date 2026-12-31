@@ -106,6 +106,10 @@ skills/autodev/
 
 ## Evidence
 
+Two trials, one small and one in a large codebase. Both are single runs, so read them as examples, not as a benchmark.
+
+### Trial 1: a small app from scratch
+
 We gave `autodev` a one-page spec for a small HTML app: a [trip cost splitter](evidence/trip-splitter/SPEC.md) with exact cent rounding, settlement, undo, import and export. The same spec went to a single strong agent without the skill. Acceptance checks were written before any version existed, and the agents were not told about them.
 
 ![The app built by the current version of autodev, desktop, light mode](evidence/trip-splitter/screenshots/desktop-light.png)
@@ -131,7 +135,6 @@ Strong was Claude Opus 5.6 and standard was Claude Sonnet, run as Claude Code su
 - It is one small app and one run per version. Results will vary.
 - The lead's own tokens and time are not included, because the lead ran inside a longer chat. The real cost of `autodev` is higher than the table shows. We did not measure cost in dollars.
 - The brief for the current version was written after the first run, so it asked for checks such as several open tabs. The three extra edge cases also come from that first review. Both favor `autodev`.
-- The larger, longer tasks that `autodev` is meant for have not been measured. Neither have other tools or model providers.
 
 You can repeat the checks. All three apps, the [results](evidence/trip-splitter/results.txt) and the scripts are in [`evidence/trip-splitter`](evidence/trip-splitter). With Playwright and Chromium installed:
 
@@ -143,6 +146,32 @@ node replay.cjs apps/current-version
 
 More screenshots: [desktop dark](evidence/trip-splitter/screenshots/desktop-dark.png), [mobile light](evidence/trip-splitter/screenshots/mobile-light.png), [mobile dark](evidence/trip-splitter/screenshots/mobile-dark.png).
 
+### Trial 2: a feature in a large codebase
+
+The second trial added a feature to a copy of a private WebGL app with about 110,000 lines of TypeScript. The feature was a dialog that compares two planets: discs in true proportion, a table with derived density, a shareable link, keyboard control and a mobile layout. `autodev` first sent a cheap worker to map the code, then gave the map to one standard worker.
+
+| | One strong agent, no skill | One standard agent, no skill | autodev |
+|---|---|---|---|
+| Who did the work | Opus | Sonnet | Haiku to map, Sonnet to build |
+| Acceptance checks passed | 23 of 23 | 23 of 23 | 23 of 23 |
+| Worker tokens, as reported by the tool | 179,302 | 165,119 | 191,907 (75,491 Haiku, 116,416 Sonnet) |
+| The same tokens weighted by list price, strong agent = 100 | 100 | 46 | 34 |
+| Worker time | 18 min 47 s | 19 min 13 s | 13 min 57 s |
+
+- **Quality was equal** on the checks. By eye, the strong agent's dialog looked slightly more polished on a phone.
+- **Most of the saving came from the cheaper model,** not from the skill. The standard agent alone already cost less than half as much by this estimate.
+- **The map helped.** The builder that received it used 29% fewer tokens than the same model without it.
+
+**Limits of trial 2**
+
+- The lead's tokens and time are not included. They could cancel the difference between `autodev` and the standard agent alone.
+- The weighted row is an estimate from input list prices ($4, $2 and $0.10 per million tokens). It is not a bill: it ignores caching and the higher price of output.
+- The three builders ran at the same time on one machine. The mapping step ran alone.
+- The acceptance checks were written before the builders started. One technical correction followed after the map showed that the app does not update its URL in automated browsers. The `autodev` builder was told about this and the other two were not.
+- The app is private, so its code, spec and screenshots are not published here.
+
+Neither trial covers other tools or model providers.
+
 ## Status
 
-Early version. The guide updater and the workflow have been tested on Linux. Treat lower cost as the goal, not a proven result.
+Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. Treat lower cost as the goal, not a proven result.
