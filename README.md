@@ -124,7 +124,7 @@ Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, meter 
 
 - It commits every finished item and keeps the next step in `STATUS.md`, so a limit stop costs at most the step in progress. Near the end of a window it starts nothing large.
 - After the reset it reads the usage numbers first. Then it continues from the next step without asking, and repeats nothing that is done.
-- It compares the used share of the week with the share of the week that has passed. More than 10 points ahead it saves: only the required items, one worker at a time, and the cheapest model wherever the plan is exact. What it leaves out is named in the report. More than 25 points ahead it finishes the item in progress and pauses until the week has caught up. The last tenth of the week it leaves to you.
+- It compares the used share of the week with the share of the week that has passed. More than 10 points ahead it saves: only the required items, one worker at a time, and the cheapest model wherever the plan is exact. What it leaves out is named in the report. More than 25 points ahead it finishes the item in progress and pauses until the week has caught up. The last tenth of the weekly allowance it leaves to you.
 - The pause is for long work that carries on without you. A request you have just made is never paused: a small one is finished, and a large one gets its first item done before the pause. Work that one packet can hold is always finished.
 - It saves on the number of items, not on their quality. Decisions, architecture and the judgment of a UI stay on the strong model, and every check still runs.
 - It never buys usage credits, a higher plan or a faster mode without a budget.
@@ -327,7 +327,7 @@ The trial changed the skill four times, and each change was run again:
 
 **Limits of trial 5:**
 
-- Every run took under a minute and fits one packet. The pause for longer work was checked by reading only (see below), and the runs that did the work kept no `STATUS.md`.
+- Every run took a few minutes at most and fits one packet. The pause for longer work was checked by reading only (see below), and the runs that did the work kept no `STATUS.md`.
 - The usage numbers come from a script, and the limit stop is a prepared working tree. No real limit was reached.
 - No version stopped in the middle to ask. On a request this clear the older text was enough for that, so the first table shows a difference only in how reports end and in commits.
 - The host that ran the trial also showed the agents the instruction files of two unrelated repositories, which contain a rule to ask only at the start. Six runs of request 1 saw them without comment. Later runs were told to ignore them, and some answers still came back in the language those files ask for. The comparison between versions is weaker for that.
