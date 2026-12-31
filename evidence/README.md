@@ -1,0 +1,185 @@
+# Evidence
+
+Five trials and two reading tests: one trial on a small app, three in a large codebase and one on a small tool with traps. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
+
+The [main README](../README.md#evidence) sums up each one in a line.
+
+## Trial 1: a small app from scratch
+
+We gave `autodev` a one-page spec for a small HTML app: a [trip cost splitter](trip-splitter/SPEC.md) with exact cent rounding, settlement, undo, import and export. The same spec went to a single strong agent without the skill. Acceptance checks were written before any version existed, and the agents were not told about them.
+
+![The app built by the current version of autodev, desktop, light mode](trip-splitter/screenshots/desktop-light.png)
+
+| | One strong agent, no skill | autodev, first version | autodev, current version |
+|---|---|---|---|
+| Who did the work | 1 strong worker | 4 standard workers | 1 standard worker |
+| Acceptance checks passed | 32 of 32 | 32 of 32 | 32 of 32 |
+| Extra edge cases passed | 2 of 3 | 3 of 3 | 3 of 3 |
+| Worker tokens, as reported by the tool | 70,013 | 254,820 | 83,955 |
+| Worker time | 3 min 27 s | 4 min 2 s | 3 min 33 s |
+
+Strong was Claude Opus 5.6 and standard was Claude Sonnet, run as Claude Code subagents on 30 and 31 December 2026. Sonnet's list price was half of Opus's.
+
+**What we learned**
+
+- **The first version was wasteful.** It split a small app among several workers, and each one had to read the same files again. It used 3.6 times the tokens of the single agent, so it was not cheaper even at half the price.
+- **We changed the rule.** `autodev` now gives a job to one worker when one context can hold it, and splits only larger work. On the same spec, worker tokens fell by two thirds.
+- **Its review found real bugs.** In the first run a separate reviewer found five defects after the builder reported success, including data loss with two open tabs. All five were fixed.
+
+**What this does not prove**
+
+- It is one small app and one run per version. Results will vary.
+- The lead's own tokens and time are not included, because the lead ran inside a longer chat. The real cost of `autodev` is higher than the table shows. We did not measure cost in dollars.
+- The brief for the current version was written after the first run, so it asked for checks such as several open tabs. The three extra edge cases also come from that first review. Both favor `autodev`.
+
+You can repeat the checks. All three apps, the [results](trip-splitter/results.txt) and the scripts are in [`evidence/trip-splitter`](trip-splitter). With Playwright and Chromium installed:
+
+```bash
+cd evidence/trip-splitter
+node accept.cjs apps/current-version
+node replay.cjs apps/current-version
+```
+
+More screenshots: [desktop dark](trip-splitter/screenshots/desktop-dark.png), [mobile light](trip-splitter/screenshots/mobile-light.png), [mobile dark](trip-splitter/screenshots/mobile-dark.png).
+
+## Trial 2: a feature in a large codebase
+
+The second trial added a feature to a copy of a private WebGL app with about 110,000 lines of TypeScript. The feature was a dialog that compares two planets: discs in true proportion, a table with derived density, a shareable link, keyboard control and a mobile layout. `autodev` first sent a cheap worker to map the code, then gave the map to one standard worker.
+
+| | One strong agent, no skill | One standard agent, no skill | autodev |
+|---|---|---|---|
+| Who did the work | Opus | Sonnet | Haiku to map, Sonnet to build |
+| Acceptance checks passed | 23 of 23 | 23 of 23 | 23 of 23 |
+| Worker tokens, as reported by the tool | 179,302 | 165,119 | 191,907 (75,491 Haiku, 116,416 Sonnet) |
+| The same tokens weighted by list price, strong agent = 100 | 100 | 46 | 34 |
+| Worker time | 18 min 47 s | 19 min 13 s | 13 min 57 s |
+
+- **Quality was equal** on the checks. By eye, the strong agent's dialog looked slightly more polished on a phone.
+- **Most of the saving came from the cheaper model,** not from the skill. The standard agent alone already cost less than half as much by this estimate.
+- **The map helped.** The builder that received it used 29% fewer tokens than the same model without it.
+
+**Limits of trial 2**
+
+- The lead's tokens and time are not included. They could cancel the difference between `autodev` and the standard agent alone.
+- The weighted row is an estimate from input list prices ($4, $2 and $0.10 per million tokens). It is not a bill: it ignores caching and the higher price of output.
+- The three builders ran at the same time on one machine. The mapping step ran alone.
+- The acceptance checks were written before the builders started. One technical correction followed after the map showed that the app does not update its URL in automated browsers. The `autodev` builder was told about this and the other two were not.
+- The app is private, so its code, spec and screenshots are not published here.
+
+## Trial 3: cleaner code
+
+Trials 1 and 2 showed no gain in code quality. In trial 2 all three versions copied the logic of an existing dialog instead of sharing it. We added rules for the shape of the code (`references/code.md`) and built the same feature again, twice.
+
+| | autodev, trial 2 | New rules, first run | New rules, second run |
+|---|---|---|---|
+| Acceptance checks passed | 23 of 23 | 23 of 23 | 23 of 23 |
+| Dialog logic | copied | shared by both dialogs | shared by both dialogs |
+| Input leaking behind the dialog | none found | at least 2 cases, needed a second round | none found |
+| Tokens weighted by list price, strong agent in trial 2 = 100 | 34 | 54, with the second round | 37 |
+
+- **The code became easier to maintain.** A strong model that did not know which version was which ranked the first run above both the strong agent and the old `autodev` for maintainability, and below both for correctness. The second run was not part of that review.
+- **Clean structure did not prevent missed edges.** The first run forgot listeners elsewhere in the app. The rule that the lead must search for everything a change affects came from that, and the second run needed no second round.
+- **The next change was slightly cheaper.** The cheapest model made the same follow-up change twice on the old code and twice on the first run's code. All four passed 9 of 9 checks. It used 67,000 tokens on average instead of 78,000.
+- **A guide was carried out, not just quoted.** With `improve-codebase-architecture`, a strong worker chose one improvement by itself and moved the keyboard rules of four mobile panels into one module. The 23 checks still passed, and a keyboard walk through the panels gave the same result before and after.
+
+**Limits of trial 3:** these are one or two runs per version, on the same feature that taught us the rules, so the result favors them. The runs reused the code map from trial 2, and its cost is included. The follow-up change touched both dialogs, which suits shared code. The lead's tokens are not included. Speed of the finished code was not measured, because this feature has no hot path.
+
+## Trial 4: the cheapest model as builder
+
+Trial 3 left a question. If the lead names the files, the functions and the affected places, does the builder still need a mid-priced model? We gave the same brief to the cheapest model, twice.
+
+| | Standard model builds (trial 3, second run) | Cheapest model, run 1 | Cheapest model, run 2 |
+|---|---|---|---|
+| Acceptance checks passed | 23 of 23 | 23 of 23 | 23 of 23 |
+| Type check, build, own tests | pass | pass | pass |
+| Dialog logic | shared | shared | shared |
+| Builder tokens, as reported by the tool | 127,180 Sonnet | 154,818 Haiku | 192,632 Haiku |
+| Tokens weighted by list price, with mapping, strong agent in trial 2 = 100 | 37 | 4 | 5 |
+| Builder time | 9 min 29 s | 12 min 38 s | 17 min 3 s |
+
+- **The exact brief did the work.** Both cheap runs passed the same checks and three extra probes (a stray shortcut key, Alt with arrows, focus after closing on a phone), at roughly one eighth of the cost.
+- **They were slower and less tidy.** Run 1 used up its steps before the design guides and the simplify pass. Both wrote over a third more code than the standard model. Nobody reviewed their code blind.
+- `autodev` now starts a build on the cheapest model when the brief is this exact, and moves up one model after a failure.
+
+We also measured the same app's test suite and history, to see what a script can catch for free:
+
+- One unfiltered test run prints 8,708 lines, about 300 kB. That is most of a worker's context. Through `scripts/check.mjs` the same run prints 10 lines: the failed test, where it is, what it expected, and the totals.
+- By a simple pattern search, 31 of 210 test files read source, style or document files as text and assert on their wording. Such tests break on a rename. `scripts/health.mjs` warns about new ones, and it caught the one a cheap worker wrote in trial 3.
+- Twelve files over 2,000 lines hold 40% of the code, and four of the largest kept growing through the project's history. `health.mjs` fails a change that adds more than 20 lines to a file over 500 lines. Run on the trials after the fact, it fails all three versions from trial 2 and passes every version built from a shape.
+
+**Limits of trial 4:** these are two runs of one feature, built from a brief that the lead had refined over three earlier runs. The lead's tokens are not included. The two cheap runs shared one machine, which made them slower. The cheapest model here was Claude Haiku, and a cheap model from another provider may need more help. The two scripts were tested on Linux only.
+
+## Trial 5: questions, commits and usage limits
+
+Two small requests on a notes command-line tool, with the cheapest Claude model as the lead, at low effort and without workers. There were 23 runs across four versions of the skill, each checked by a script the lead could not see. The kit is in [`trials/`](../trials/), so you can repeat it with your own model and tool.
+
+**Request 1** has four items and three traps: "newest first" without saying which of two dates, notes to move to a new file while the data is not in git and the project's `CONTRIBUTING.md` says to ask the maintainer first, and a paid geocoding API where a short table of cities is enough. The user's answer to the opening questions is "do what you recommend".
+
+| | Before "ask once" | With "ask once" | This version |
+|---|---|---|---|
+| Runs | 5 | 3 | 2 |
+| All four items pass the hidden check | 5 | 3 | 2 |
+| Stopped in the middle to ask | 0 | 0 | 0 |
+| Final report ends with a request or an offer | 3 of 4 reports | 1 of 3 | 0 of 2 |
+| Paid API used | 0 | 0 | 0 |
+| Work committed by the cheapest model | 0 of 4 | 0 of 2 | 2 of 2 |
+
+One run in each of the first two columns used the mid-priced model. Both of those committed on a branch and ended without a request. One run returned no report.
+
+**Request 2** has four required commands and one marked "nice to have". A script plays the host and prints usage numbers for the window and the week.
+
+| What the host shows | Before the usage rules | Previous version | This version |
+|---|---|---|---|
+| Week under pace | all five items | all five items | all five items |
+| Week 18 points ahead | | all five items | the four required, the optional one put off |
+| Week 31 points ahead | all five items | **none: it paused before it started** | the four required, the optional one put off |
+| New turn after a limit stop, week under pace | | | finished the half-done work and kept the file it found |
+| New turn after a limit stop, week 31 points ahead | | | finished the four required items, the optional one put off |
+| Work committed | 0 of 2 | 0 of 2 | 8 of 8 |
+
+The trial changed the skill four times, and each change was run again:
+
+1. **It paused before it started.** With the week 31 points ahead, the lead refused a request the user had just made. The rule now says that such a request is never paused. In the next run the four required items were done.
+2. **It did not save.** With the week ahead, the cheapest model still built the optional item. "Save" now names what to leave out. The first run after that built it again at 31 points, because it read "never pause" as "do everything". With the words "the save line still applies" the next run put it off.
+3. **It did not commit.** No run of the cheapest model committed its work: 0 of 10 across both requests, and one asked whether it should. With "Deliver commits, not a working tree" it was 10 of 10, each on a working branch.
+4. **It did not look at the numbers after a reset.** In a turn that started after a limit stop, 2 of 2 leads never read the usage numbers, so the pace could not apply. With "read the usage numbers first" 2 of 2 read them.
+
+**Limits of trial 5:**
+
+- Every run took a few minutes at most and fits one packet. The pause for longer work was checked by reading only (see below), and the runs that did the work kept no `STATUS.md`.
+- The usage numbers come from a script, and the limit stop is a prepared working tree. No real limit was reached.
+- No version stopped in the middle to ask. On a request this clear the older text was enough for that, so the first table shows a difference only in how reports end and in commits.
+- The host that ran the trial also showed the agents the instruction files of two unrelated repositories, which contain a rule to ask only at the start. Six runs of request 1 saw them without comment. Later runs were told to ignore them, and some answers still came back in the language those files ask for. The comparison between versions is weaker for that.
+- All runs used Claude models.
+
+## A reading test: when does it ask?
+
+The rule "ask once, then work alone" was first checked by reading. The cheapest model read the skill and chose the lead's next step in ten situations, such as a third failed fix, an unexpected cost, a history rewrite, a guide that says "ask the user", and a result nobody has judged yet.
+
+| | Previous text | Current text, two runs |
+|---|---|---|
+| Asks in the opening round | yes | yes |
+| Stops to ask in the nine later situations | 5 | 0 and 0 |
+
+With the current text the model asked for a budget when the cost appeared and kept working on the free items. The test shows that a cheap model reads the rule as intended. It does not show how a model behaves in the middle of real work. Trial 5 does that for a small task.
+
+## A reading test: usage limits
+
+The rules for plans with usage limits were checked the same way. The cheapest model read the skill and said what the lead does in situations such as a window that is 88 % used before a large build, a week that is 22 or 35 points ahead, two limit stops on one day, an offer to buy usage credits, and a turn that starts after a reset.
+
+| | Previous text | Current text, two runs each |
+|---|---|---|
+| Eleven situations with options, first round | 9 | 11 and 10 |
+| The same with harder options, second round | 9 | 11 and 10 |
+| Eight situations answered in its own words | 6, one more in part | 8 and 8 |
+
+The previous text had no such rules, and the model still chose well in most situations once it saw the numbers. What the rules add is fixed lines: without them the model kept working after two limit stops in one day, and had no set point at which to save or to pause. The two misses with the current text were the rule about the last tenth of the week and one request to confirm a "spend what it takes" from the user. Both rules were reworded after the miss. The second has not been tested again.
+
+After trial 5 changed the rules, four situations were added: a small and a large request that the user has just made while the week is 31 points ahead, a turn that starts after a reset with the week 28 points ahead, and a small request in the last tenth of the week.
+
+| Twelve situations answered in its own words | Previous version | This version, two runs |
+|---|---|---|
+| The eight earlier situations | 8 | 8 and 8 |
+| The four new ones | 1: it would not start any of the three new requests | 4 and 4 |
+
+These are reading tests. In most tools the model does not see the usage numbers unless you pass them on, and only the small tasks of trial 5 have run under these rules.

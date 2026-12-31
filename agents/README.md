@@ -4,7 +4,7 @@ Optional agent types for the workers of `autodev`. A general-purpose agent gets 
 
 | Type | Use it for | Model and effort in Claude Code |
 |---|---|---|
-| `autodev-cheap` | search, logs, running tests, screenshots, mechanical edits, builds from a complete Shape | Haiku, low |
+| `autodev-cheap` | search, logs, running tests, screenshots, mechanical edits, builds from a plan that names the files and functions | Haiku, low |
 | `autodev-standard` | one slice of a feature or fix where the worker still makes design decisions | Sonnet, medium |
 | `autodev-strong` | a cause the standard tier could not find, architecture, review of a risky change | Opus, high |
 

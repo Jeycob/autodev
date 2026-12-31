@@ -46,4 +46,4 @@ The check prints which commands work, how often the lead read the usage numbers,
 
 ## What we saw
 
-See "Trial 5" in the [main README](../README.md#trial-5-questions-commits-and-usage-limits).
+See [trial 5](../evidence/README.md#trial-5-questions-commits-and-usage-limits) on the evidence page.
