@@ -144,6 +144,12 @@ On Claude plans the window and the week are shared by all models, and the work C
 
 Sources: the Claude Code documentation on [usage limits](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit), [waiting for a reset](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset), [the status line](https://code.claude.com/docs/en/statusline#rate-limit-usage) and [projects](https://code.claude.com/docs/en/claude-projects#usage-limit-reached), and the [Codex pricing page](https://learn.chatgpt.com/docs/pricing).
 
+### Give the workers fewer tools
+
+A general-purpose agent starts with every tool of the session described in its context, and it can use all of them. The folder [`agents/`](agents/) holds three worker types that get only file and shell tools: `autodev-cheap`, `autodev-standard` and `autodev-strong`, for Claude Code and for OpenCode 2. In Claude Code each one also has the model and effort of its tier. The skill needs no change: the lead uses them once the tool lists them.
+
+In one host with many connectors, a one-step task took 37,303 tokens with a general-purpose agent and 10,578 with `autodev-cheap`, both on the cheapest model. A small build with tests took about 43,000 against about 17,700, and all four runs passed the same check. The slim worker had no tool to send a message or to start another agent. The install lines, the details and the limits of this measurement are in [`agents/README.md`](agents/README.md).
+
 ### Make it the default in a repository
 
 To have every agent that works in a repository lead with `autodev`, commit the skill together with two short files. From the repository root:
@@ -178,6 +184,7 @@ skills/autodev/
     ├── guides.mjs           downloads and updates the guides
     └── guides.json          list of guide sources
 
+agents/                      worker types with file and shell tools only, for Claude Code and OpenCode 2
 trials/                      a small project with traps, to try the skill yourself (trial 5)
 ```
 
