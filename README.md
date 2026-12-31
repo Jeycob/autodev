@@ -97,6 +97,26 @@ Nothing is required. To set your own rules, add them to the `AGENTS.md` or `CLAU
 
 Without that last line, `autodev` commits and pushes to a working branch but does not merge or deploy.
 
+### Make it the default in a repository
+
+To have every agent that works in a repository lead with `autodev`, commit the skill together with two short files. From the repository root:
+
+```bash
+npx skills add Jeycob/autodev -a claude-code --copy -y
+```
+
+This copies the skill to `.claude/skills/autodev/`, where both Claude Code and OpenCode look, and records its version in `skills-lock.json`. Run the same command again to get a newer version.
+
+Then put this at the top of `AGENTS.md`, followed by your own rules from above:
+
+```markdown
+These instructions are for the main chat. A subagent follows only its packet.
+
+For every request to build, fix, improve or investigate something, load the `autodev` skill first and work as the lead. If another skill conflicts with it on scope, delegation, waiting or the number of tests, `autodev` wins. The user's instructions always take precedence.
+```
+
+Claude Code reads `CLAUDE.md` instead. Create it with the single line `@AGENTS.md`.
+
 ## What is inside
 
 ```text
@@ -225,4 +245,8 @@ None of the trials covers other tools or model providers.
 
 ## Status
 
-Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. Treat lower cost as the goal, not a proven result.
+Early version. The guide updater and the workflow have been tested on Linux, with Claude models only. OpenCode 2.4.2 lists the skill from a project's `.claude/skills/` and from the user-level `~/.config/opencode/skills/`, but no full task has been run there yet. Treat lower cost as the goal, not a proven result.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
