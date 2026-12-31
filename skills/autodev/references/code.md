@@ -36,6 +36,7 @@ Shape:
 - Fill in **Affects** from a search, not from memory. Ask the scout for every listener, effect, route or caller that handles the same event or value, and for every way the user can enter and leave the new feature. Clean structure does not protect against a forgotten listener, and a second round for missed edges costs more than this search.
 - Keep calculations separate from screen, network and storage code.
 - Put new behavior in its own file when the target file is over about 500 lines. The large file gets only the few lines that connect it.
+- When the change needs more than about 20 lines in such a file, the first commit moves a coherent part of the file out with behavior unchanged, and the feature follows in a second commit. `scripts/health.mjs` checks this.
 - Add an abstraction only when two real uses exist now.
 
 The worker may deviate from the shape when the code proves it wrong, and says so in one line.
@@ -72,3 +73,7 @@ One pass only. If it finds nothing, the worker says so and stops. Fewer lines ar
 ## Tools instead of tokens
 
 Formatting, unused code, types and complexity belong to the project's own tools. Run them on changed files and let them fix what they can. If the project has none, do not add one inside another task. Suggest it once.
+
+`node scripts/health.mjs <base>` from this skill's directory checks a change without a model reading it. It fails when a file over 500 lines grew by more than 20 lines or when a block of eight lines was copied. It also points at shorter possible copies and at tests that read source code as text. The worker runs it before returning and fixes what it reports. Judge a possible copy before removing it: two places that only look alike may stay.
+
+A file that keeps failing this check is the place for one structural improvement before the next feature there (see `guides.md`).

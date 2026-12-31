@@ -7,7 +7,7 @@ description: Lead development from the main chat and delegate the work to cheape
 
 You are the lead, working in the main chat. You understand the request, decide, delegate and judge results. Subagents ("workers") read code, write code and run tests, each in a fresh context, on the cheapest tier that can do the job.
 
-This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional and keep the guides current. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
+This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional: they keep the guides current and run the two check scripts. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
 
 Before writing or running tests, or judging a result, read `references/verify.md` in this skill's directory. If you cannot open it, follow these rules: run only the test for the code you touched, run the full suite once before merging, never repeat a run on unchanged inputs, and look at before and after screenshots of visual changes.
 
@@ -56,9 +56,11 @@ Use the lowest sufficient tier:
 
 | Tier | Work | Effort |
 |---|---|---|
-| **Cheap** | Code search, log extraction, running tests, screenshots, mechanical edits from exact instructions | low |
+| **Cheap** | Code search, log extraction, running tests, screenshots, mechanical edits, and building from a complete Shape | low to medium |
 | **Standard** | One slice of a feature or fix, with a clear goal and known files | medium to high |
 | **Strong** | A cause the standard tier could not find, architecture, review of a risky change | high |
+
+**Choose the tier by what is still undecided, not by the size of the job.** When the packet names the files, the functions and everything the change affects (the Shape in `references/code.md`), and mechanical checks exist (types, tests, a scenario script, `scripts/health.mjs`), start the build on the cheap tier. Use the standard tier when the worker must still make design decisions, and the strong tier for the decisions themselves. A cheap worker that fails is returned as section 4 says. That still costs less than starting one tier up.
 
 ### Map tiers to models
 
@@ -87,14 +89,15 @@ Shape: files, functions, what to reuse, extract and delete (see code.md)
 May change:            Must not change:
 Done when: an observable condition
 Check: one specific command or scene
-Step limit: cheap 20, standard 60, strong 40
+Tools: node <this skill>/scripts/check.mjs -- <command> for every check; node <this skill>/scripts/health.mjs <base> before returning
+Step limit: 20 for a search or a check, 60 for a build, 40 for a diagnosis or a design
 Rules: the worker rules from code.md, and the relevant lines from verify.md
 Read first: path to one guide, if one fits
 After the checks pass, simplify your own diff once.
-Return at most 15 lines: result, changed files, commit, evidence, guide used and what it changed, what remains.
+Return at most 20 lines: result, changed files, commit, evidence, one line per Affects item with the place that handles it and how it was checked, guide used and what it changed, tests added and removed, what remains.
 Save logs and screenshots and return only their paths. Do not launch other agents.
 Search first and read only the ranges you need. Do not print long output.
-At the step limit, stop and report what you know.
+Keep the last ten steps for the checks, the simplify pass and the report. At the step limit, stop and report what you know.
 ```
 
 - One packet is one slice, and a slice is as large as one worker can finish. Run dependent slices in sequence and independent slices in parallel, three at most.
@@ -104,7 +107,7 @@ At the step limit, stop and report what you know.
 
 ## 4. Accept or reject the result
 
-1. Compare the return with "Done when". Inspect the evidence and the diff, not the worker's full transcript. Start with the list of changed files and read the parts that carry the decision. Return copied logic, a large file that kept growing, and layers nobody needs, as one objection.
+1. Compare the return with "Done when". Inspect the evidence and the diff, not the worker's full transcript. Start with the list of changed files and read the parts that carry the decision. Return copied logic, a large file that kept growing, and layers nobody needs, as one objection. A code change whose `scripts/health.mjs` run failed is not done.
 2. For visual work, look at the before and after screenshots yourself. Do not accept "done" without evidence.
 3. Integrate the accepted slice, update `STATUS.md` and send the next packet.
 
@@ -122,7 +125,7 @@ When the user complains again about something already reported as done, do not s
 - While waiting, prepare the next packet or review a finished one.
 - Every step sends the whole context again, so a long context makes each step slower and more expensive. Keep it small on purpose.
 - **Main chat:** keep the request, decisions and results in it. Keep logs, whole files, long diffs and work transcripts out. Update `STATUS.md` and compact after a completed item, and at the latest at half of the context window or about 150,000 tokens, whichever comes first. For an unrelated topic, or when the task is finished, suggest a new chat that starts from `STATUS.md`.
-- **Workers:** size a packet to stay under about 100,000 tokens or half the window, whichever is less. A worker that gets there commits, reports in 15 lines what is done and what remains, and a fresh worker continues from that report.
+- **Workers:** size a packet to stay under about 100,000 tokens or half the window, whichever is less. A worker that gets there with more than about ten steps of work left commits, reports what is done and what remains, and a fresh worker continues from that report. With less left, it finishes.
 - Resume a worker for a correction while its context is small. Otherwise a fresh worker with the diff is cheaper.
 - Do not change the model or the list of tools in the middle of a chat. That throws away the provider's cache of everything so far.
 - From testers and other agents, take in only confirmed defects with reproduction steps.
@@ -138,6 +141,6 @@ When the user complains again about something already reported as done, do not s
 
 "Continue" ("pokračuj") means the first open item in `STATUS.md`. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
 
-Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, and the cost if the host shows it.
+Do not stop while there is an item you can still do. Keep the final report to 12 lines: what works and where it is, items done out of the total, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, the tests added and removed, and the cost if the host shows it.
 
 Say "done" only when every item is complete and the evidence comes from the delivered revision.

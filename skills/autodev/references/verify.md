@@ -15,6 +15,8 @@ A check must answer one question: did the user get what they asked for? For visu
 - Classify each failure as product, test or environment. Retry an environment failure once, then report it and continue with other work.
 - Build once. Use the same build for tests, screenshots and the preview.
 - Never skip checks the project requires. If they are slow, propose how to speed them up.
+- Run every check through `node scripts/check.mjs -- <command>` from this skill's directory. It prints only the failures and the totals, keeps the full log in a file, and does not rerun a command that already passed on the same tree. One unfiltered test log can be larger than a worker's whole context. Without Node, send the output to a file and print its last 20 lines.
+- Run the cheapest check first: format and types, then the test, then the build, then the browser. Stop at the first failure.
 
 ## When to write a test
 
@@ -26,6 +28,11 @@ A check must answer one question: did the user get what they asked for? For visu
 - Name files after behavior, not a version or project phase: `zoom-check`, not `v13-check`.
 - Test through the public interface. A regression test must fail on the original bug.
 - Delete temporary diagnostic scripts after use.
+- Never assert on source text, style sheets, markup snapshots or the wording of logs. Such a test fails on a rename and passes on a real bug.
+- Prefer a guarantee to a test. A type, one parser at the boundary or a data check at build time removes a whole class of bugs and needs no case per bug.
+- When code is restructured, move its tests to the new interface and delete the tests of the old internals in the same commit. Replace tests, do not layer them.
+- Prove a refactor with a temporary script that runs the old and the new code on the same generated inputs and compares the results. Delete it afterwards. A refactor adds no permanent test.
+- One slice adds at most one new test file. More means that the cases belong in existing tables, or that the slice is too large.
 
 ## Browser checks
 
@@ -49,9 +56,9 @@ If your model cannot read images, pass both images to one that can. If none is a
 
 ## Consolidating tests
 
-Do this as a separate task, never in the middle of a feature:
+Do this as a separate task, never in the middle of a feature. Propose it when the fast suite takes over a minute, when many tests assert on source text, or when test files are named after versions or project phases.
 
-1. Time the full suite. List the slowest files and the files that check the same thing.
+1. Time the full suite with the runner's own report. List the slowest tests, the tests that assert on source text and the files that check the same thing, and read only those. Speed comes from the few slow tests and upkeep from the tests that pin wording or structure, so plan the two separately.
 2. For each file, write down the behavior that only it protects. That behavior must stay protected.
 3. Merge by area into tables of cases. Share setup.
 4. Remove tests of internals or obsolete versions, and temporary scripts. For each removal, state what replaces it or why the behavior no longer exists.
@@ -62,4 +69,4 @@ Never delete or skip a test just because it fails.
 
 ## Report
 
-Write one line per item: what was checked, on which revision, and the result. List unverified items separately. Do not list every passing test.
+Write one line per item: what was checked, on which revision, and the result. List unverified items separately. Do not list every passing test. State the tests added and removed, and the suite time if it changed.

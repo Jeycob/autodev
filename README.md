@@ -51,6 +51,8 @@ flowchart LR
 - **Plans the shape of the code first.** The strong model names the files, functions, code to reuse and everything the change affects, in about 12 lines. A cheaper worker writes the code and simplifies its own diff once.
 - **Uses expert guides and carries out their advice.** You get the improved screen or code, not a list of suggestions.
 - **Keeps contexts small.** Main chat and workers have a size limit, because every step pays for the whole context again.
+- **Starts cheap when the plan is exact.** Once the files, functions and affected places are named, the cheapest model builds and mechanical checks judge the result. A failure moves the work one model up.
+- **Checks without tokens.** One script runs every check quietly and skips a check that already passed on the same tree. Another inspects each change for large files that keep growing, copied blocks and tests that read source code as text.
 - **Tests with a budget.** It runs the test for the code it touched, and the full suite once before merging. Visual changes are judged from before and after screenshots.
 - **Remembers where it stopped.** Larger tasks keep a short `STATUS.md`, so "continue" works in a new chat.
 
@@ -104,6 +106,8 @@ skills/autodev/
 ├── references/verify.md     what to test and when to stop testing
 ├── references/guides.md     which guide fits which work
 └── scripts/
+    ├── check.mjs            runs a check quietly, skips one that already passed
+    ├── health.mjs           finds growing large files, copies and brittle tests in a change
     ├── guides.mjs           downloads and updates the guides
     └── guides.json          list of guide sources
 ```
@@ -191,6 +195,31 @@ Trials 1 and 2 showed no gain in code quality. In trial 2 all three versions cop
 - **A guide was carried out, not just quoted.** With `improve-codebase-architecture`, a strong worker chose one improvement by itself and moved the keyboard rules of four mobile panels into one module. The 23 checks still passed, and a keyboard walk through the panels gave the same result before and after.
 
 **Limits of trial 3:** these are one or two runs per version, on the same feature that taught us the rules, so the result favors them. The runs reused the code map from trial 2, and its cost is included. The follow-up change touched both dialogs, which suits shared code. The lead's tokens are not included. Speed of the finished code was not measured, because this feature has no hot path.
+
+### Trial 4: the cheapest model as builder
+
+Trial 3 left a question. If the lead names the files, the functions and the affected places, does the builder still need a mid-priced model? We gave the same brief to the cheapest model, twice.
+
+| | Standard model builds (trial 3, second run) | Cheapest model, run 1 | Cheapest model, run 2 |
+|---|---|---|---|
+| Acceptance checks passed | 23 of 23 | 23 of 23 | 23 of 23 |
+| Type check, build, own tests | pass | pass | pass |
+| Dialog logic | shared | shared | shared |
+| Builder tokens, as reported by the tool | 127,180 Sonnet | 154,818 Haiku | 192,632 Haiku |
+| Tokens weighted by list price, with mapping, strong agent in trial 2 = 100 | 37 | 4 | 5 |
+| Builder time | 9 min 29 s | 12 min 38 s | 17 min 3 s |
+
+- **The exact brief did the work.** Both cheap runs passed the same checks and three extra probes (a stray shortcut key, Alt with arrows, focus after closing on a phone), at roughly one eighth of the cost.
+- **They were slower and less tidy.** Run 1 used up its steps before the design guides and the simplify pass. Both wrote over a third more code than the standard model. Nobody reviewed their code blind.
+- `autodev` now starts a build on the cheapest model when the brief is this exact, and moves up one model after a failure.
+
+We also measured the same app's test suite and history, to see what a script can catch for free:
+
+- One unfiltered test run prints 8,708 lines, about 300 kB. That is most of a worker's context. Through `scripts/check.mjs` the same run prints 10 lines: the failed test, where it is, what it expected, and the totals.
+- By a simple pattern search, 31 of 210 test files read source, style or document files as text and assert on their wording. Such tests break on a rename. `scripts/health.mjs` warns about new ones, and it caught the one a cheap worker wrote in trial 3.
+- Twelve files over 2,000 lines hold 40% of the code, and four of the largest kept growing through the project's history. `health.mjs` fails a change that adds more than 20 lines to a file over 500 lines. Run on the trials after the fact, it fails all three versions from trial 2 and passes every version built from a shape.
+
+**Limits of trial 4:** these are two runs of one feature, built from a brief that the lead had refined over three earlier runs. The lead's tokens are not included. The two cheap runs shared one machine, which made them slower. The cheapest model here was Claude Haiku, and a cheap model from another provider may need more help. The two scripts were tested on Linux only.
 
 None of the trials covers other tools or model providers.
 

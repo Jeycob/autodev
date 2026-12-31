@@ -19,7 +19,7 @@ Pick by the work, not by keywords. Use one guide per packet, two at most, and on
 | A spec with tickets exists | `implement-spec` | lead |
 | The design question is easier to see than to discuss | `prototype` | standard |
 | Bug whose cause is not obvious, or a performance regression | `diagnosing-bugs` | standard or strong |
-| User asks to improve the code or architecture, the same fix is needed in a third place, or a change keeps spreading over many files | `improve-codebase-architecture`, with `codebase-design` | strong |
+| User asks to improve the code or architecture, the same fix is needed in a third place, a change keeps spreading over many files, or `scripts/health.mjs` fails on the same file again | `improve-codebase-architecture`, with `codebase-design` | strong |
 | New module boundary or public interface | `codebase-design` | strong |
 | Regression test or tested logic | `tdd` | standard |
 | Unknown library, API or format | `research` | cheap |
