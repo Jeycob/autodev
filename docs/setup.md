@@ -36,7 +36,7 @@ It changes only the text between its two markers and can run again safely.
 
 How far the replacement goes depends on the tool. Where the agent has no way to start a chat, as in most terminals, `autodev` compacts and goes on in the same chat, and the report holds one line to paste into a new one. Where it can, the tool may still ask you to confirm.
 
-The Claude desktop app starts a new chat only in a turn that began with your own message. It refuses in a turn that a background notification, another chat or a coordinator began, and in a chat that works on a task another chat gave it. A chat that `autodev` started can therefore replace itself only after you have written in it. Until then it compacts and goes on. Seen in January 2027. A complete replacement from start to archive has not been tried yet.
+The Claude desktop app starts a new chat only in a turn that began with your own message. It refuses in a turn that a background notification, another chat or a coordinator began, and in a chat that works on a task another chat gave it. A chat that `autodev` started can therefore replace itself only after you have written in it. Until then it compacts and goes on. Seen in January 2027. The steps worked one by one in a trial: a new chat with the same title went on from `STATUS.md`, was shown, and the old one was archived. A chat that does all of it by itself has not been tried yet.
 
 ## Make it the default in a repository
 
