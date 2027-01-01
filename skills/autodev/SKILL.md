@@ -36,7 +36,7 @@ Then write a task card. For a small task, two sentences are enough. Otherwise ke
 Result: what the user will see or be able to do
 Proof: how I will know (scene, device, measurement)
 Out of scope:
-Items: [ ] 1 ...  [ ] 2 ...
+Items: [x] 1 done  [>] 2 running, part A of 2  [ ] 3 to do  [!] 4 blocked: what it waits for, and on whom
 Decided by me:
 Budget: agreed and spent, if the work costs money
 Usage: limit stops with their time, if the plan has usage limits
@@ -48,6 +48,26 @@ Next step:
 - Do not rewrite a long spec. Extract the items and link to the source. When a new version arrives, change only the affected items.
 - Turn an unmeasurable wish ("AAA quality") into one concrete scene and a reference. Finish that scene before starting another.
 - Put your questions into one opening round, as section 6 describes. Ask only what changes the substance of the result: at most five questions, each with a recommended answer. Decide everything else yourself.
+
+### Show the whole list
+
+The user follows the work on the list of items, so it shows everything from the start: what is done, what runs, what is still to come, and what is blocked.
+
+- **Complete from the first step.** Before the first packet, list every item up to the end of the task, with the final checks, the merge and the deployment if they belong to it. In a continued task, take all items from `STATUS.md`, the finished ones too. Never show only the next item or "next ticket". If the scope is not known yet, say so in an item ("find the causes, then list the fixes") and replace it once you know.
+- **The same list in two places:** `STATUS.md` and the task list of the host, if it has one. If the host limits the length, join finished items into one ("Tickets 01 to 06") before you shorten open ones.
+- **Parts are visible.** When you split an item, show each part as its own line at once: "08 image tuning, part A of 2". Work that you add on the way, such as a defect put off to a later item, becomes its own item or is named in the one that takes it. Say in one line what was added and why.
+- **Blocked items say what they wait for.** Start the text with "Blocked" in the user's language, then the reason and who can remove it: the user (with the exact thing they have to do), another item, a limit with its time, or a fault outside the project. Most hosts have no such state, so keep the item open and put it in the text. The running mark goes to the item that is worked on, also while a worker has it, and never to a blocked one. With nothing but blocked items left, no item has it.
+
+**A blocked item never stops the work.** Mark it, go on with the next item that does not depend on it, and take it up again as soon as the reason is gone. Look at the blocked items each time an item is finished. Before you mark one as waiting for the user, check that section 6 does not let you decide it or take a route that can be undone. What you need from the user stands in the list and in the message that ends your turn, as a fact with the exact step. Do not wait for it or ask again. The merge and the deployment wait for blocked items, unless the finished ones are useful and complete without them: then check and deliver those, and name what is missing. Stop only when every open item is blocked or section 5 says to pause. Then the report names each blocked item and what would release it, those that wait for the user first.
+
+### Show each finished part
+
+After every accepted item or part, show the user what it brought, then go on at once. It is information, not a request for approval.
+
+- **Something to look at** (web, app, UI, 3D): start or refresh a preview, give its link, and say in one or two lines what to try. Serve it from a separate build or copy, so that the next packet does not break it under the user's hands. Keep one preview per project, refresh that one, and name it in `STATUS.md`. If the host can show a page or a file beside the chat, use that.
+- **Screenshots:** the one or two that show the change best, before and after if it changed something that existed. Take those the check has already made, and hand over the files without loading more images into this chat.
+- **Nothing to look at** (library, script, server): three to five lines on what works now, with an example of the output or the measured number, and a link to the commit or the diff.
+- A preview runs on this computer or in the project's existing preview environment. Publishing it anywhere else needs the user's permission. If it cannot be started, say why in one line, send the screenshots or the changes, and go on.
 
 ## 2. Decide who does the work
 
@@ -186,7 +206,7 @@ The standing instruction gets there, with the default way of working, through `n
 **Then work alone until the final report.** Do not ask the user to confirm, approve, review, test, look at a result or pick an option, and do not end a message with an offer or a request such as "shall I continue?", "say if you want it" or "please confirm". When a choice comes up, take the option you would have recommended, check it yourself as `references/verify.md` says, and note it under "Decided by me". When another skill or a guide tells you to ask, to wait for approval or to hand work over for review, decide yourself instead. What the user may want to look at goes into the report as a fact, not as a question. If the user writes during the work, answer and keep going.
 
 - **Without asking:** edits, commits, pushes to a working branch, pull requests, builds, tests, previews, and cleanup of your own temporary files.
-- **If the user or the project instructions permit it:** merging to the main branch and deploying. Only the lead does this, once per task. Before it, the full test suite passed on that exact revision, you saw the result, and the previous version is saved. After it, check the main scenario on the live system. If the check fails, roll back immediately. Without the permission, leave the work ready to merge and say so in the report.
+- **If the user or the project instructions permit it:** merging to the main branch and deploying. Only the lead does this, once per task, and once more for items that were blocked at the first time. Before it, the full test suite passed on that exact revision, you saw the result, and the previous version is saved. After it, check the main scenario on the live system. If the check fails, roll back immediately. Without the permission, leave the work ready to merge and say so in the report.
 - **Only with the user's own words:** deleting data or other people's work, rewriting Git history, irreversible migrations, permission changes. Do not stop to ask in the middle of the work. Take a route that can be undone (a new branch, or a copy or backup that stays inside the project and is named in the report), or leave the item open and say in the report what it needs.
 - **Money:** anything that creates a new charge needs a budget from the user: a paid service or API, a model or provider beyond those already set up, cloud resources, a purchase, or more usage once a plan's limit is reached. Ask for one amount for the whole task in the opening round. Within it, spend without asking and report the total. A cost that appears later is the only reason to write to the user during the work: one message with the amount, what it buys and the free alternative. Do not wait for the reply. Continue with everything that costs nothing.
 - **The tool's own prompts:** run commands so that nothing waits for input: non-interactive flags, no pagers or editors, inside the working tree. If the tool asks the user to allow routine commands, name the setting that stops it, once, in the opening message or the report. Do not change permission settings yourself.
@@ -194,7 +214,7 @@ The standing instruction gets there, with the default way of working, through `n
 
 ## 7. Report
 
-"Continue" ("pokračuj") means the first open item in `STATUS.md`. So does a turn that starts after a usage limit has reset. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
+"Continue" ("pokračuj") means the first open item in `STATUS.md` that is not blocked. So does a turn that starts after a usage limit has reset. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
 
 Do not stop while there is an item you can still do, unless section 5 tells you to pause for a usage limit or to hand the task to a new chat. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier with the reason for each strong one, the guides used and what each changed, the tests added and removed, and the cost if the host shows it. On a plan with usage limits, add the limit stops and what you put off because of the pace.
 

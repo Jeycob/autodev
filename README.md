@@ -54,6 +54,8 @@ flowchart LR
 - It asks its questions once, before a new feature, each with a recommended answer. Reply "yes" to accept them all. Its later decisions are listed in the final report.
 - After a second failure the work moves to a stronger model. After a third, it switches to a different approach on its own.
 - Every finished item is a commit on a working branch, pushed if the project has a remote.
+- It shows the whole list of items from the start: done, running, still to come, and blocked with the reason. A blocked item does not stop the others.
+- After each finished part it refreshes a preview and shows a screenshot or a short list of changes. It does not wait for your reaction.
 
 **It spends less**
 
