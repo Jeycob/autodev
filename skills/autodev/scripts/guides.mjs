@@ -53,7 +53,9 @@ async function update(source) {
     const files = (await git(clone, 'ls-tree', '-r', '-z', commit, '--', ...source.paths)).split('\0')
       .map((line) => line.match(/^100\d{3} blob \S+\t(.+\.md)$/)?.[1]).filter(Boolean);
     for (const p of source.paths) if (!files.includes(`${p}/SKILL.md`)) throw new Error(`${p} is missing upstream`);
-    await git(clone, 'checkout', '-q', commit, '--', ...files);
+    // Git 2.56 downloads the missing files during a checkout but finds them only in the next one.
+    const checkout = () => git(clone, 'checkout', '-q', commit, '--', ...files);
+    await checkout().catch(checkout);
     for (const f of files) {
       if (HIDDEN.test(fs.readFileSync(path.join(clone, f), 'utf8'))) throw new Error(`hidden characters in ${f}`);
     }
