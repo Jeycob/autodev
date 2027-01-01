@@ -18,13 +18,7 @@ Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, meter 
 | It has no usage numbers | Counts limit stops. After the second one within 24 hours it pauses the same way until 24 hours after the first. |
 | The tool offers more usage for money | Declines. It never buys usage credits, a higher plan or a faster mode without a budget. |
 
-Three habits matter as much as the pace, because every step pays for the whole chat again:
-
-- **One task, one chat.** A chat that a project coordinator keeps feeding with new tasks hands an unrelated one over to a new chat once it has grown past its limit.
-- **At most two chats working at a time**, when `autodev` coordinates them.
-- **Series of screenshots go to a worker**, which returns its verdict in words.
-
-On one computer, two chats that ran for most of a day at about 245,000 tokens per step made about 80 % of the usage of two days, and reading their history again was half of the cost.
+The size of a chat matters as much as the pace, because every step pays for the whole chat again. [Long chats](long-chats.md) explains how `autodev` keeps them small.
 
 The pause is for long work that carries on without you. Work that is small enough for one worker is always finished.
 

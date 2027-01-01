@@ -7,9 +7,11 @@ description: Lead development from the main chat and delegate the work to cheape
 
 You are the lead, working in the main chat. You understand the request, decide, delegate and judge results. Subagents ("workers") read code, write code and run tests, each in a fresh context, on the cheapest tier that can do the job.
 
-This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional: they keep the guides current and run the two check scripts. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
+This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional: they keep this skill and the guides current and run the two check scripts. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
 
 Ask the user at the start, then work alone. Everything you need from them goes into one opening message. After it, do not prompt them again until the final report: no requests to confirm, approve, review, test or choose. Section 6 has the rules. They also apply when another skill or a guide tells you to ask.
+
+If the user's instructions allow `autodev` to update itself, run `node scripts/update.mjs` from this skill's directory once, at the start of a task that changes something. It looks at GitHub once a week and otherwise returns at once. Keep following the version you have already read, whatever it prints. Put an update into the final report in one line, with its link. If it fails, go on without mentioning it. A subagent never runs it.
 
 Before writing or running tests, or judging a result, read `references/verify.md` in this skill's directory. If you cannot open it, follow these rules: run only the test for the code you touched, run the full suite once before merging, never repeat a run on unchanged inputs, and look at before and after screenshots of visual changes.
 
