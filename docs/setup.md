@@ -58,7 +58,7 @@ It asks for a budget at the start, as one amount for the whole task, and reports
 | OpenCode | Version 2 allows edits and shell commands by default and asks only before it reads `.env` files. If your setup asks more often, look at the rules under `permissions` in `opencode.json`. |
 | Codex | `codex --sandbox workspace-write --ask-for-approval never`, or `approval_policy = "never"` with `sandbox_mode = "workspace-write"` in `config.toml`. |
 
-**Scheduled runs have a permission mode of their own.** In the Claude desktop app, a task that `autodev` scheduled for after a usage reset started in the default mode, although the chat that planned it ran in Auto. It asked before ordinary commands, and it could not move itself to a later time without a person. When `autodev` tells you that it has scheduled a run, check the mode of that task. If the run has already started, switch its chat to Auto with the mode picker. Seen in January 2027.
+**Scheduled runs have a permission mode of their own.** In the Claude desktop app, a task that `autodev` scheduled for after a usage reset started in the default mode, although the chat that planned it ran in Auto. It asked before ordinary commands, and it could not move itself to a later time without a person. When `autodev` tells you that it has scheduled a run, check the mode of that task. If the run has already started, switch its chat to Auto with the mode picker. Changing a scheduled task asked for approval even in Auto, and the chat stood still until someone answered. `autodev` therefore plans a run only as its last step, when no other work is open. Seen in January 2027.
 
 Each tool also has a mode that skips every check. Use that one only in a container or a virtual machine.
 
