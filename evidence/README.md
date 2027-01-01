@@ -2,7 +2,19 @@
 
 Six trials and two reading tests: one trial on a small app, three in a large codebase, one on a small tool with traps and one on jobs from a second project. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
 
-The [main README](../README.md#evidence) sums up each one in a line.
+## Summary
+
+The token figures leave out the lead's own tokens unless a trial says otherwise.
+
+| Trial | What happened | Keep in mind |
+|---|---|---|
+| [1. A small app from scratch](#trial-1-a-small-app-from-scratch) | `autodev` and a single strong agent both passed 32 of 32 acceptance checks. The first version split the job among four workers and used 3.6 times the tokens, so a small job now goes to one worker. | One app, one run per version. |
+| [2. A feature in a large codebase](#trial-2-a-feature-in-a-large-codebase) | A strong agent, a mid-priced agent and `autodev` all passed 23 of 23 checks. Priced at the models' list prices, the tokens their workers used come to 100, 46 and 34. | Most of the saving came from the cheaper model, not from the skill. |
+| [3. Cleaner code](#trial-3-cleaner-code) | With rules for the shape of the code, two dialogs shared their logic instead of copying it. The next change took 67,000 tokens on average instead of 78,000. | The rules were learned on this same feature. |
+| [4. The cheapest model as builder](#trial-4-the-cheapest-model-as-builder) | From an exact plan, the cheapest model passed the same 23 checks at roughly one eighth of the cost of the mid-priced model. | It was slower and wrote over a third more code. |
+| [5. Questions, commits and usage limits](#trial-5-questions-commits-and-usage-limits) | No run stopped in the middle to ask. Reports that end with a request fell from 3 of 4 to 0 of 2. Runs in which the cheapest model committed its work rose from 0 of 10 to 10 of 10. | Small tasks, and usage numbers from a script. |
+| [6. Which tier for which job](#trial-6-which-tier-for-which-job) | A port of four functions: the cheapest model finished two in 18 minutes for 0.08 USD, the mid-priced one all four in under 6 minutes for about 0.75 USD. In a comparison of two programs the cheapest model found 8 of 13 gaps. | One run each. Larger builds and audits now stay on the mid-priced model. |
+| [Two reading tests](#a-reading-test-when-does-it-ask) | The cheapest model read the skill and chose the lead's next step. With the old text it stopped to ask in 5 of 9 situations, with the current text in none. | Reading a rule is not the same as following it in real work. |
 
 ## Trial 1: a small app from scratch
 

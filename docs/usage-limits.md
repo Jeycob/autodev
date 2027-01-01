@@ -1,62 +1,68 @@
-# Plans with usage limits
+# Usage limits
 
-Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, meter usage in windows: one allowance for about five hours and one for the week. `autodev` treats that allowance like a budget. You do not have to set anything.
+Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, give you one allowance for about five hours and one for the week. `autodev` tries to get the most out of both. You do not have to set anything.
 
 ## What it does
 
-`autodev` compares the used share of the weekly allowance with the share of the week that has passed. With 62 % used after 40 % of the week, the week is 22 points ahead.
+**All the time,** it commits every finished item and writes the next step to `STATUS.md`. A limit then costs at most the step in progress.
 
-| When | What `autodev` does |
+**Near the five-hour limit,** from about 85 %, it starts nothing large and works in small steps until the limit stops it. This is on purpose: some tools continue a chat by themselves after the reset, but only if the limit interrupted it.
+
+**After the reset,** it reads the usage numbers and goes on from the next step without asking.
+
+**During the week,** it compares how much you have used with how much of the week has passed. With 62 % used after 40 % of the week, you are 22 points ahead.
+
+| The week | What it does |
 |---|---|
-| All the time | Commits every finished item and keeps the next step in `STATUS.md`, so a limit stop costs at most the step in progress. |
-| About 85 % of a window is used | Starts nothing large and goes on in small, committed steps until the limit stops it. The tool can then continue the same chat by itself. |
-| The limit has reset | Reads the usage numbers first. Then it continues from the next step without asking, and repeats nothing that is done. |
-| The week is more than 10 points ahead | Saves: only the required items, one worker at a time, and the cheapest model for every build whose plan is exact, in smaller pieces. The report names what it left out. |
-| The week is more than 25 points ahead | Finishes the item in progress and pauses until the week has caught up. |
-| Less than a tenth of the weekly allowance is left | Pauses the same way, until the weekly reset. The last tenth is left to you. |
-| You have just made a request | Never pauses it. A small one is finished, and a large one gets its first item done before the pause. |
-| It has no usage numbers | Counts limit stops. After the second one within 24 hours it pauses the same way until 24 hours after the first. |
-| The tool offers more usage for money | Declines. It never buys usage credits, a higher plan or a faster mode without a budget. |
+| More than 10 points ahead | **Saves.** Does only the required items, with one worker at a time and more work for the cheap model. The report names what it put off. |
+| More than 25 points ahead | **Pauses** after the current item, until you are at most 10 points ahead. |
+| Less than 10 % left | **Pauses** until the weekly reset. The rest is for your own requests. |
 
-The size of a chat matters as much as the pace, because every step pays for the whole chat again. [Long chats](long-chats.md) explains how `autodev` keeps them small.
+- It never pauses a request you have just made. A small one is finished. A large one gets at least its first item.
+- It saves on the number of items, not on quality. All checks still run.
+- It never buys more usage without a budget.
+- If it cannot find the usage numbers, it does not guess. After two limit stops within 24 hours it pauses until 24 hours after the first.
 
-The pause is for long work that carries on without you. Work that is small enough for one worker is always finished.
+These limits are chosen by judgment, not measured.
 
-It saves on the number of items, not on their quality. Decisions, architecture and the judgment of a UI stay on the strong model, and every check still runs.
+## Change it
 
-The model looks for the usage numbers in the tool (a usage command, a status line, the records of its own session) and in your project instructions. If it finds none, it does not guess. The lines (85 % of a window, 10 and 25 points, two stops a day, the last tenth) are defaults chosen by judgment, not measured.
+In a request, write:
 
-## Change the defaults
+- "spend it", or give a deadline, to lift the weekly pacing
+- "do not continue" to stop for good at the limit
 
-This line states what `autodev` does anyway:
+For a whole project, put a line into its `AGENTS.md` or `CLAUDE.md`. This one states the defaults:
 
 ```markdown
 - Usage limits: continue after a reset. Pause after two limit stops in 24 hours. Leave 10 % of the week unused.
 ```
 
-Put it into the `AGENTS.md` or `CLAUDE.md` in your project only to change it, for example `Usage limits: do not continue after a reset`.
+## The watcher
 
-## Continue after a pause or after the computer was off
+Your tool can continue only a chat that the limit interrupted. It does not continue after a pause, and it may not after a weekly limit or when the computer was off. The watcher covers those cases. It is one scheduled task that looks every four hours whether unfinished work is waiting, and continues it.
 
-The tool's own continuation only picks up a turn that the limit cut off. Three cases remain: a pause that `autodev` makes to save the week, a weekly limit, and a computer that was off. For those you can set up a watcher: one repeating task that looks every four hours, and after the next start of the app, whether unfinished work is waiting. Say "set up the autodev watcher". Then give the task the same permission mode as your chats (Scheduled, the task, Edit) and press Run now once. `autodev` cannot do these two steps for you.
+To set it up:
 
-An empty check costs the start of one chat. The watcher is new in January 2027 and has not been through a real limit or a shutdown yet. Details: [watcher.md](../skills/autodev/references/watcher.md).
+1. Tell your agent: "Set up the autodev watcher".
+2. Give the new task the same permission mode as your chats. In the Claude desktop app: Scheduled, the task, Edit.
+3. Press Run now once, to see that it ends without a prompt.
 
-Without a watcher, `autodev` may plan a single run, and that one can stop at permission prompts. [What to check](setup.md#run-without-prompts).
+To turn it off, pause the task and delete `~/.autodev/resume.md`. An empty check costs the start of one chat. [The exact rules](../skills/autodev/references/watcher.md).
 
-In a request, a deadline or "spend it" lifts the pacing. "Stop at the end of the window" or "do not continue" means that it does not continue after a reset.
+**Tested once,** on 2 January 2027 in the Claude desktop app on Windows, in Auto mode: the task started on schedule, took over a small prepared job after a planned pause, finished it in under a minute without a prompt and removed it from the list. It has not been through a real limit or a shutdown yet.
 
-## What the tools do
+Without the watcher, `autodev` may schedule a single run after the reset. That run can [stop at approval prompts](setup.md#approval-prompts).
+
+## What each tool does
 
 As of December 2026:
 
-| Tool | Where the numbers are | After the limit resets |
+| Tool | Where to see the usage | After the reset |
 |---|---|---|
-| Claude Code in a terminal | `/usage`. A custom status line receives `rate_limits.five_hour` and `rate_limits.seven_day`, each with `used_percentage` and `resets_at`. | Since v2.1.234 an interactive session can wait and continue the interrupted task. `/rate-limit-options` starts or cancels the wait, and the setting `autoContinueAtUsageLimit` controls whether it starts by itself. |
-| Claude Code Desktop | The usage ring. | The session-limit card has the checkbox "Auto-continue when limits reset". When it is checked, the app retries the interrupted turn in the same chat. In the one case we saw (1 January 2027) the app had it on by default. The app log does not show whether it also works when the app was closed at the reset. |
-| Claude projects | Not passed to the agent. A thread can read them from the records of its own session: `rate_limit_event` entries carry the used share of the window and of the week (seen on 1 January 2027). | A thread waits and continues by itself. We saw this five times, in Auto mode, once six seconds after the app was started more than five hours after the reset. "Continue threads automatically when usage limits reset" in the project settings turns that off. |
-| Codex | `/status` and the usage dashboard. | No automatic continuation that we know of, so send "continue". If the account holds credits, Codex can use them once the included limit is reached. |
-
-On Claude plans the window and the week are shared by all models, and the work Claude Code does to wrap up after a window's limit counts toward the week. Resuming a long conversation after a long break reads all of it again, which can take a large share of a window. That is why `autodev` keeps the main chat small and continues from a summary when the tool offers one.
+| Claude Code in a terminal | `/usage`, or a custom status line | Since v2.1.234 an open session can wait and continue. `/rate-limit-options` starts or cancels the wait, and the setting `autoContinueAtUsageLimit` makes it automatic. |
+| Claude desktop app | The usage ring | Continues the chat if "Auto-continue when limits reset" is checked on the limit card. We have not seen whether that works when the app was closed at the reset. |
+| Claude projects | Not shown to the agent, but it can read the numbers from the records of its session | A thread continues by itself. We saw this five times. "Continue threads automatically when usage limits reset" in the project settings turns it off. |
+| Codex | `/status` and the usage dashboard | We know of no automatic continuation, so send "continue". If the account holds credits, Codex can use them once the limit is reached. |
 
 Sources: the Claude Code documentation on [usage limits](https://code.claude.com/docs/en/errors#youve-hit-your-session-limit), [waiting for a reset](https://code.claude.com/docs/en/interactive-mode#wait-for-a-usage-limit-to-reset), [the status line](https://code.claude.com/docs/en/statusline#rate-limit-usage) and [projects](https://code.claude.com/docs/en/claude-projects#usage-limit-reached), and the [Codex pricing page](https://learn.chatgpt.com/docs/pricing).

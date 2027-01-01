@@ -1,6 +1,6 @@
 # Expert guides
 
-`autodev` picks a specialist guide when the work needs one. You never have to name it.
+A guide is a skill by another author about one specialty, such as debugging or interface design. When the work needs one, `autodev` picks it, gives it to the worker and carries out its advice. You never have to name one. Small, obvious changes use none.
 
 | Work | Guides | Source |
 |---|---|---|
@@ -14,13 +14,19 @@
 | Web performance | `performance`, `core-web-vitals` | [addyosmani/web-quality-skills](https://github.com/addyosmani/web-quality-skills) |
 | Security | `owasp-security` | [agamm/claude-code-owasp](https://github.com/agamm/claude-code-owasp) |
 
-The guides belong to their authors and are not part of this repository. A small script downloads them from GitHub to `~/.cache/autodev-guides`. While you work, it checks for new versions at most once a week. It needs Node 18 or newer and git. Without them, `autodev` still works, just without the guides.
+[When each guide is used](../skills/autodev/references/guides.md#choose).
 
-Guides are text written by other people and your agent reads them, so there are limits:
+## Where they come from
 
-- Only Markdown files are kept. Scripts and binaries are never stored.
-- A new version is used once its commit is dated at least three days ago.
+The guides are not part of this repository. A script downloads them from GitHub to `~/.cache/autodev-guides` and looks for new versions at most once a week. It needs Node 18 or newer and git. Without them, `autodev` works without guides.
+
+## Safety
+
+Your agent reads text that other people wrote. These rules lower the risk but do not remove it:
+
+- Only Markdown files are kept, no scripts or programs.
+- A new version is used only when it is at least three days old.
 - Files with certain hidden control characters are rejected.
-- `autodev` tells the agent that a guide cannot grant permissions or change the task.
+- A guide cannot grant permissions or change the task.
 
-This lowers the risk but does not remove it. To hold a source at one version, add `"pin": "<full commit sha>"` to it in [`guides.json`](../skills/autodev/scripts/guides.json). To drop a source, delete its entry and its folders in `~/.cache/autodev-guides`.
+To hold a source at one version, add `"pin": "<full commit sha>"` to it in [`guides.json`](../skills/autodev/scripts/guides.json). To drop a source, delete its entry there and its folders in `~/.cache/autodev-guides`.

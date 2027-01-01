@@ -1,51 +1,46 @@
 # Long chats
 
-Every step of an agent sends the whole chat to the model again. A chat of 250,000 tokens pays for those tokens at every command it runs, even at the lower price of cached text. That makes one long chat the most expensive habit there is.
+With every step, an agent sends the whole chat to the model again. A chat of 250,000 tokens pays for all of them at every command, even if cached text is cheaper. On one computer, two such chats caused about 80 % of the usage of two days.
 
-On one computer, two chats that ran for most of a day at about 245,000 tokens per step made about 80 % of the usage of two days. Reading their own history again was half of the cost. The rules on this page come from that analysis.
+So `autodev` keeps the main chat small, and replaces it when it has grown too large.
 
-## What keeps a chat small
+## How it stays small
 
-- **Workers do the reading.** Code search, logs, test runs and series of screenshots happen in a subagent, which returns at most 20 lines.
-- **The state lives in a file.** Decisions, permissions and the next step are in `STATUS.md`, 40 lines at most, so the chat does not have to remember them.
-- **One task, one chat.** For an unrelated topic `autodev` suggests a new chat.
-- **A limit.** The main chat stays below about 150,000 tokens, or half of the context window if that is less. Where the tool itself fills more than 50,000 tokens at the start, the limit is the starting size plus 120,000.
+- Workers read the code, logs and screenshots, and return at most 20 lines.
+- Decisions, permissions and the next step are in `STATUS.md`, so the chat does not have to remember them.
+- An unrelated topic belongs in a new chat, and `autodev` says so.
 
-## How a full chat is replaced
+**The limit** is half of the context window or about 150,000 tokens, whichever comes first. If the tool itself fills more than 50,000 tokens at the start, the limit is that starting size plus 120,000.
 
-Compacting a chat keeps it going, but it starts larger than a new one: about 140,000 tokens against 80,000 in the case above. So with the [setup](install.md#the-setup) in place, `autodev` moves to a new chat instead.
+## How a chat is replaced
 
-```mermaid
-flowchart LR
-  A[Item finished] --> B{Past the limit,<br/>work remains?}
-  B -- no --> A
-  B -- yes --> C[Save the state<br/>to STATUS.md]
-  C --> D[Start a new chat:<br/>same folder, same title]
-  D --> E[Show it, archive<br/>the old one]
-  E --> A
-```
+When an item is finished, the chat is past the limit and work remains:
 
-The new chat gets one line, in your language: continue from `STATUS.md`. Nothing is deleted, and you can open the old chat from the archive. In Claude Code a second line, `Previous chat: <id>`, names the chat it replaced. The id is the file name of the old transcript in `~/.claude/projects/`, so an extension of your own can show the old conversation above the new one without adding it to the context.
+1. The chat commits its work and writes the state to `STATUS.md`.
+2. It starts a new chat in the same folder, with the same title. The new one is told to continue from `STATUS.md`.
+3. It shows you the new chat and archives itself. In the Claude desktop app the new chat opens beside the old one, because the app does not switch the window while your cursor is in a text field. If you are looking at another chat at that moment, you find the new one in the sidebar.
 
-`autodev` compacts and stays in the same chat when the setup is missing, when the tool cannot start chats or refuses to, or when the chat has not finished an item yet. The last rule keeps chats from replacing each other in a loop.
+Nothing is deleted, and you can open the old chat from the archive. In Claude Code the new chat also gets the line `Previous chat: <id>`. The id is the file name of the old transcript in `~/.claude/projects/`. The new chat does not read it. The line is there for you and for tools that can show the old conversation.
 
-## What each tool allows
+Why not just compact? A compacted chat starts larger than a new one: about 140,000 tokens against 80,000 in the case above.
+
+## Where it works
 
 | Where | What happens |
 |---|---|
-| Claude desktop app | The chat replaces itself. See the limits below. |
-| A terminal, or a tool whose agent cannot start chats | `autodev` compacts and goes on. The report holds one line to paste into a new chat. |
-| A chat that a coordinator or another agent feeds | It finishes its item and hands the rest back. The sender starts the new chat. |
+| Claude desktop app, with the [setup](install.md#the-setup) | The chat replaces itself. |
+| A terminal, or a tool whose agent cannot start chats | It compacts and goes on. The report holds a line you can paste into a new chat. |
+| A chat that gets its tasks from another agent | It finishes the item and hands the rest back. The sender starts the new chat. |
 
-The Claude desktop app starts a new chat only in a turn that began with your own message. It refuses in a turn that a background notification, another chat or a coordinator began, and in a chat that works on a task another chat gave it. A chat that `autodev` started can therefore replace itself only after you have written in it. Until then it compacts.
+It also compacts when the setup is missing, when the app refuses a new chat, and when the chat has not finished any item yet.
 
-**Tested** in January 2027 in the Claude desktop app on Windows: a chat replaced itself without help. The new one had the same title, went on from `STATUS.md` in the user's language and finished the task, and the old one was archived. The limit was set by hand for that trial, so a replacement at the real size has not been seen yet.
+The Claude desktop app allows a new chat only in a turn that you started with your own message. A chat that `autodev` opened can therefore replace itself only after you have written in it.
 
-## If you coordinate several chats
+**Tested** in January 2027 in the Claude desktop app on Windows: a chat replaced itself, and the new one finished the task. The limit was set low by hand for that trial.
 
-All of them use the same allowance. `autodev` starts a new chat for each separate task, lets at most two work at a time, sends each only what it needs, and after a usage limit continues only what you asked for.
+## If one chat coordinates others
 
-In a Claude project, these lines in the project instructions do the same for its coordinator:
+All chats use the same allowance. A coordinator that uses `autodev` starts a new chat for each separate task and lets at most two work at a time. In a Claude project, these lines in the project instructions do the same:
 
 ```text
 - A thread reports only the end of its work, an obstacle or a decision it needs, in at most 10 lines. Details go into a file.

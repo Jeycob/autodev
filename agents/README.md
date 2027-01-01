@@ -1,6 +1,6 @@
 # Slim workers
 
-Optional agent types for the workers of `autodev`. A general-purpose agent gets every tool of the session, and all of them are described in its context before it does anything. A worker that gets only file and shell tools starts smaller, cannot start other agents and cannot send messages.
+Three optional worker types for `autodev`. An ordinary subagent starts with the description of every tool in your session. These get only file and shell tools, so they start smaller. In one tool with many connectors, a one-step task took 10,578 tokens instead of 37,303.
 
 | Type | Use it for | Model and effort in Claude Code |
 |---|---|---|
@@ -8,7 +8,7 @@ Optional agent types for the workers of `autodev`. A general-purpose agent gets 
 | `autodev-standard` | one slice of a feature or fix, an audit or comparison that has to be complete | Sonnet, medium |
 | `autodev-strong` | a cause that a fix has already missed, architecture, review of a risky change. It does not build | Opus, high |
 
-The skill needs no change. When the host lists agents whose descriptions match a tier, the lead uses them ("Map tiers to models" in `SKILL.md`).
+Once your tool lists them, the lead uses them by itself.
 
 ## Install
 
