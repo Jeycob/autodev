@@ -36,6 +36,8 @@ This line states what `autodev` does anyway:
 
 Put it into the `AGENTS.md` or `CLAUDE.md` in your project only to change it, for example `Usage limits: do not continue after a reset`.
 
+A continuation that runs as a scheduled task can stop at permission prompts. [What to check](setup.md#run-without-prompts).
+
 In a request, a deadline or "spend it" lifts the pacing. "Stop at the end of the window" or "do not continue" means that it does not continue after a reset.
 
 ## What the tools do
