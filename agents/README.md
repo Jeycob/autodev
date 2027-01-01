@@ -4,9 +4,9 @@ Optional agent types for the workers of `autodev`. A general-purpose agent gets 
 
 | Type | Use it for | Model and effort in Claude Code |
 |---|---|---|
-| `autodev-cheap` | search, logs, running tests, screenshots, mechanical edits, builds from a plan that names the files and functions | Haiku, low |
-| `autodev-standard` | one slice of a feature or fix where the worker still makes design decisions | Sonnet, medium |
-| `autodev-strong` | a cause the standard tier could not find, architecture, review of a risky change | Opus, high |
+| `autodev-cheap` | search, maps, logs, running checks, screenshots, mechanical edits, small builds from a plan that names the files and functions | Haiku, low |
+| `autodev-standard` | one slice of a feature or fix, an audit or comparison that has to be complete | Sonnet, medium |
+| `autodev-strong` | a cause that a fix has already missed, architecture, review of a risky change. It does not build | Opus, high |
 
 The skill needs no change. When the host lists agents whose descriptions match a tier, the lead uses them ("Map tiers to models" in `SKILL.md`).
 
@@ -39,7 +39,7 @@ OpenCode has no model aliases, so a worker runs on the model of the chat that st
 ## What a worker gets
 
 - Tools to read, edit, write, search and run commands. Nothing else: no subagents, no web, no connectors.
-- The same short instructions in every file: do the packet and nothing more, run the checks, commit only where the packet says, never push, merge or deploy, never ask and never send messages, and end with a report of at most 20 lines.
+- The same short instructions in every file: do the packet and nothing more, read in ranges, keep to the step limit, run the checks, commit only where the packet says, never push, merge or deploy, never ask and never send messages, and end with a report of at most 20 lines.
 - In Claude Code, the model and effort of its tier. The lead can still set both for one launch.
 - In Claude Code, no `CLAUDE.md`, because the packet carries what a worker needs. Delete the line `omitClaudeMd: true` if your project instructions hold rules that every worker must see.
 - In OpenCode, no reading of `.env` files.

@@ -47,3 +47,7 @@ The check prints which commands work, how often the lead read the usage numbers,
 ## What we saw
 
 See [trial 5](../evidence/README.md#trial-5-questions-commits-and-usage-limits) on the evidence page.
+
+## Count the lead
+
+A trial that compares only the workers' tokens leaves out the larger part. In the records of one project the lead was 39% of the cost, and half to two thirds of its context was code it had read itself. Take the lead's tokens from the host's usage report for the whole session and add them to each arm.

@@ -53,7 +53,7 @@ flowchart LR
 
 ### It aims to spend less
 
-- Workers start with a short brief and a fresh context, on the cheapest model that can do the job. Once the plan names the files, the functions and the affected places, the cheapest model builds and mechanical checks judge the result.
+- Workers start with a short brief, a fresh context and a step limit, on the cheapest model that can do the job. The cheapest one searches, runs checks and builds small changes from an exact plan. A mid-priced one builds the rest, and the strongest decides and reviews.
 - A small job goes to one worker. Logs and long output stay out of the main chat, and every context has a size limit, because each step pays for the whole context again.
 - It runs the test for the code it touched, and the full suite once before merging. A script runs every check quietly and skips one that already passed on the same tree.
 - It uses a paid service only within a budget you gave. On a plan with usage limits it continues after the reset and slows down when the week's allowance is going too fast.
@@ -81,7 +81,7 @@ Without the merge line, `autodev` pushes a working branch and opens a pull reque
 
 ## Evidence
 
-Five trials and two reading tests. Each result is one or a few runs with Claude models, so read them as examples, not as a benchmark. The token figures leave out the lead's own tokens.
+Six trials and two reading tests. Each result is one or a few runs with Claude models, so read them as examples, not as a benchmark. The token figures leave out the lead's own tokens.
 
 | Trial | What happened | Keep in mind |
 |---|---|---|
@@ -90,6 +90,7 @@ Five trials and two reading tests. Each result is one or a few runs with Claude 
 | [3. Cleaner code](evidence/README.md#trial-3-cleaner-code) | With rules for the shape of the code, two dialogs shared their logic instead of copying it. The next change took 67,000 tokens on average instead of 78,000. | The rules were learned on this same feature. |
 | [4. The cheapest model as builder](evidence/README.md#trial-4-the-cheapest-model-as-builder) | From an exact plan, the cheapest model passed the same 23 checks at roughly one eighth of the cost of the mid-priced model. | It was slower and wrote over a third more code. |
 | [5. Questions, commits and usage limits](evidence/README.md#trial-5-questions-commits-and-usage-limits) | No run stopped in the middle to ask. Reports that end with a request fell from 3 of 4 to 0 of 2. Runs in which the cheapest model committed its work rose from 0 of 10 to 10 of 10. | Small tasks, and usage numbers from a script. |
+| [6. Which tier for which job](evidence/README.md#trial-6-which-tier-for-which-job) | A port of four functions: the cheapest model finished two in 18 minutes for 0.08 USD, the mid-priced one all four in under 6 minutes for about 0.75 USD. In a comparison of two programs the cheapest model found 8 of 13 gaps. | One run each. Larger builds and audits now stay on the mid-priced model. |
 | [Two reading tests](evidence/README.md#a-reading-test-when-does-it-ask) | The cheapest model read the skill and chose the lead's next step. With the old text it stopped to ask in 5 of 9 situations, with the current text in none. | Reading a rule is not the same as following it in real work. |
 
 ## Documentation

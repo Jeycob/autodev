@@ -1,6 +1,6 @@
 # Evidence
 
-Five trials and two reading tests: one trial on a small app, three in a large codebase and one on a small tool with traps. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
+Six trials and two reading tests: one trial on a small app, three in a large codebase, one on a small tool with traps and one on jobs from a second project. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
 
 The [main README](../README.md#evidence) sums up each one in a line.
 
@@ -99,7 +99,7 @@ Trial 3 left a question. If the lead names the files, the functions and the affe
 
 - **The exact brief did the work.** Both cheap runs passed the same checks and three extra probes (a stray shortcut key, Alt with arrows, focus after closing on a phone), at roughly one eighth of the cost.
 - **They were slower and less tidy.** Run 1 used up its steps before the design guides and the simplify pass. Both wrote over a third more code than the standard model. Nobody reviewed their code blind.
-- `autodev` now starts a build on the cheapest model when the brief is this exact, and moves up one model after a failure.
+- After this trial `autodev` started every build with an exact brief on the cheapest model. Trial 6 narrowed that to small builds.
 
 We also measured the same app's test suite and history, to see what a script can catch for free:
 
@@ -151,6 +151,46 @@ The trial changed the skill four times, and each change was run again:
 - No version stopped in the middle to ask. On a request this clear the older text was enough for that, so the first table shows a difference only in how reports end and in commits.
 - The host that ran the trial also showed the agents the instruction files of two unrelated repositories, which contain a rule to ask only at the start. Six runs of request 1 saw them without comment. Later runs were told to ignore them, and some answers still came back in the language those files ask for. The comparison between versions is weaker for that.
 - All runs used Claude models.
+
+## Trial 6: which tier for which job
+
+We read the session records of six chats that developed one project with `autodev` for eight hours: a server program in Rust with Python services and a web UI. Their leads sent 32 packets: 4 to the cheapest model, 20 to the mid-priced one and 8 to the strongest. At list prices the leads were 39% of the cost and the workers 61%. A packet cost 0.04 USD on average on the cheapest model, 1.45 on the mid-priced one and 3.14 on the strongest.
+
+The skill then said that a build with an exact brief starts on the cheapest model. The leads gave such builds to the mid-priced model instead. Two trials on jobs from those chats asked who was right.
+
+**A port.** One packet from the records, unchanged: port four overview functions from Python to Rust so that the JSON stays the same, prove it with a script that compares both, 60 steps at most.
+
+| | Mid-priced model (in the records) | Cheapest model (rerun from the same commit) |
+|---|---|---|
+| Result | all four functions | two of four, then the step limit |
+| Time | 5 min 34 s | 18 min 11 s |
+| Requests and tool calls | 23 and 26 | 65 and 66 |
+| Context at the end | 126,000 tokens | 147,000 tokens |
+| Cost at list prices | 0.69 to 0.79 USD | 0.08 USD |
+
+- The two functions the cheapest model finished were right. They gave the same answers as the mid-priced model's version in all four cases of the comparison script, and the packet's checks passed.
+- It stopped six steps over the limit, committed what was finished and reported what was missing.
+- Per function it cost about a quarter and took about six times as long.
+
+**A comparison.** One packet, written for the trial: list what the old program offers for one feature, and say for each function whether the new program has it. Three runs on the same commit with a limit of 25 steps.
+
+| | Mid-priced, usual brief | Mid-priced, at most 150 lines per read | Cheapest, same brief as the second |
+|---|---|---|---|
+| Cost at list prices | 0.34 USD | 0.32 USD | 0.02 USD |
+| Time | 87 s | 80 s | 126 s |
+| Context at the end | 81,000 tokens | 77,000 | 66,000 |
+| Rows in the table | 32 | 36 | 31 |
+
+- All three kept to the step limit, with 24 or 25 tool calls. In the records, comparisons sent without a limit made 45 to 66 calls, and the mid-priced workers ended at a median of 201,000 tokens.
+- The limit on reading was obeyed and saved 5%. The worker read the same code in smaller pieces.
+- Of 13 gaps that both mid-priced runs reported, the cheapest model reported 8. We checked four of the five it missed in the code, and they are real. It found two that neither mid-priced run had.
+- The two mid-priced runs did not give the same list either.
+
+**The lead's own reading.** Half to two thirds of what filled a lead's context in the records was code and command output it had read itself. Of the output of its own commands, 73% was files and searches and 14% git. Worker reports were 1 to 2%.
+
+**What changed in the skill.** Builds stay on the mid-priced model unless they are small. The cheapest model gets searches, maps, checks and builds of up to about 300 new lines. The strongest model decides and reviews and does not build: four of its eight packets in the records were builds. Every packet carries a step limit, and the lead reads with the same rules as a worker.
+
+**Limits of trial 6:** one run per arm, one project, Claude models only. The port was rerun nine hours after the recorded run, on another machine, with one line added to the packet that fixed the interface of the comparison script. Costs are estimates from the token counts of each request, and output tokens are estimated from the length of the text. Nobody compared the code of the two ports line by line.
 
 ## A reading test: when does it ask?
 

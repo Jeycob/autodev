@@ -52,19 +52,24 @@ Next step:
 
 **Send it to one worker** if a single fresh context can hold the whole job, such as a small app, a feature in a few files or an ordinary fix. That worker builds it, tests it and looks for its own mistakes. Do not split such a job: every extra worker reads the same files again.
 
-**Map a large codebase first.** If the places to change are not known, send one cheap worker to find them. It returns files, line numbers, traps, and existing code that already does part of the job, at most 45 lines. Save that map as a file and give the builder its path, so the more expensive worker does not search. Facts that later tasks will need go into the project map described in `references/code.md`.
+**Map a large codebase first.** If the places to change are not known, send one cheap worker to find them. It writes a map file of at most 45 lines: files, line numbers, traps, and existing code that already does part of the job. Ask for what the next packet needs, not for a tour of the area. Read the map instead of the code, and give the builder its path, so the more expensive worker does not search. Facts that later tasks will need go into the project map described in `references/code.md`.
 
 **Split it** only when it does not fit one context, needs different tiers, or has large independent parts that save real time in parallel.
 
-Use the lowest sufficient tier:
+Choose the tier by the first line that fits:
 
-| Tier | Work | Effort |
+| Job | Tier | Effort |
 |---|---|---|
-| **Cheap** | Code search, log extraction, running tests, screenshots, mechanical edits, and building from a complete Shape | low to medium |
-| **Standard** | One slice of a feature or fix, with a clear goal and known files | medium to high |
-| **Strong** | A cause the standard tier could not find, architecture, review of a risky change | high |
+| A cause that a fix has already missed, architecture, review of a risky change | **Strong** | high |
+| An audit or comparison that has to be complete | **Standard** | medium |
+| Find, map, extract from logs, run checks, take screenshots, make a mechanical edit | **Cheap** | low |
+| Build or fix from a complete Shape (`references/code.md`), up to about 300 new lines in one area, that a mechanical check proves | **Cheap** | low to medium |
+| Any other build or fix | **Standard** | medium to high |
 
-**Choose the tier by what is still undecided, not by the size of the job.** When the packet names the files, the functions and everything the change affects (the Shape in `references/code.md`), and mechanical checks exist (types, tests, a scenario script, `scripts/health.mjs`), start the build on the cheap tier. Use the standard tier when the worker must still make design decisions, and the strong tier for the decisions themselves. A cheap worker that fails is returned as section 4 says. That still costs less than starting one tier up.
+- **The strong tier decides and reviews. It does not build.** It returns a cause, a Shape or a list of defects, and a cheaper worker writes the code. The exception is work judged by eye that cannot be specified first, such as a new visual language. Write the reason for every strong packet on the task card in one line. "A large job" and "to be safe" are not reasons.
+- **The cheap tier costs a fraction and works slower.** In trials a build cost it an eighth to a quarter of the standard tier's price. A feature of one context took it 1.3 to 1.8 times as long. Of a port of four modules it finished two within its step limit, correctly, in three times the time the standard tier took for all four. Give it about half of what the standard tier would get. In an audit it found 8 of 13 gaps that two standard runs agreed on.
+- A mechanical check is types, tests, a scenario script or `scripts/health.mjs`. Work that is judged by eye is not proved by one.
+- Move a job one tier up only after it has failed (section 4).
 
 ### Map tiers to models
 
@@ -94,7 +99,7 @@ May change:            Must not change:
 Done when: an observable condition
 Check: one specific command or scene
 Tools: node <this skill>/scripts/check.mjs -- <command> for every check; node <this skill>/scripts/health.mjs <base> before returning
-Step limit: 20 for a search or a check, 60 for a build, 40 for a diagnosis or a design
+Step limit: always a number. 20 for a search or a check, 60 for a build, 40 for a diagnosis, a design or a review. A step is one tool call.
 Rules: the worker rules from code.md, and the relevant lines from verify.md
 Read first: path to one guide, if one fits
 After the checks pass, simplify your own diff once.
@@ -105,13 +110,14 @@ Keep the last ten steps for the checks, the simplify pass and the report. At the
 ```
 
 - One packet is one slice, and a slice is as large as one worker can finish. Run dependent slices in sequence and independent slices in parallel, three at most.
+- Never send a packet without a step limit. A worker cannot see the size of its context, so the limit is what bounds it. Workers kept to it in the trials, and packets without one ran about twice as many steps and ended with twice the context.
 - Parallel workers must never edit the same files. Give each its own worktree or branch.
 - Delegate the biggest uncertainty first, on one real case.
 - Send a small correction to the same worker if it can be resumed. Use a new worker for a new slice.
 
 ## 4. Accept or reject the result
 
-1. Compare the return with "Done when". Inspect the evidence and the diff, not the worker's full transcript. Start with the list of changed files and read the parts that carry the decision. Return copied logic, a large file that kept growing, and layers nobody needs, as one objection. A code change whose `scripts/health.mjs` run failed is not done.
+1. Compare the return with "Done when". Inspect the evidence and the diff, not the worker's full transcript. Start with `git diff --stat` and read only the hunks that carry the decision. Return copied logic, a large file that kept growing, and layers nobody needs, as one objection. A code change whose `scripts/health.mjs` run failed is not done.
 2. For visual work, look at the before and after screenshots yourself. Do not accept "done" without evidence.
 3. Integrate the accepted slice as a commit on the working branch, update `STATUS.md` and send the next packet.
 
@@ -128,19 +134,19 @@ When the user complains again about something already reported as done, do not s
 - Start a long job once. Then wait for its notification or make one blocking wait call. Never use `sleep` loops or repeated status checks, for jobs or for workers.
 - While waiting, prepare the next packet or review a finished one.
 - Every step sends the whole context again, so a long context makes each step slower and more expensive. Keep it small on purpose.
-- **Main chat:** keep the request, decisions and results in it. Keep logs, whole files, long diffs and work transcripts out. Update `STATUS.md` and compact after a completed item, and at the latest at half of the context window or about 150,000 tokens, whichever comes first. For an unrelated topic, or when the task is finished, suggest a new chat that starts from `STATUS.md`.
-- **Workers:** size a packet to stay under about 100,000 tokens or half the window, whichever is less. A worker that gets there with more than about ten steps of work left commits, reports what is done and what remains, and a fresh worker continues from that report. With less left, it finishes.
+- **Main chat:** keep the request, decisions and results in it. Keep logs, whole files, long diffs and work transcripts out. The reading rules for workers apply to you too: search first, read line ranges, cut the output of every command, and never print a whole file, a full diff or an uncut log. In one project's records, half to two thirds of what filled a lead's context was code and command output it had read itself. Update `STATUS.md` and compact after a completed item, and at the latest at half of the context window or about 150,000 tokens, whichever comes first. Where you cannot compact, only a new chat that starts from `STATUS.md` makes the context small again: suggest one in the report when the task is finished, for an unrelated topic, or when items remain past that size.
+- **Workers** cannot see their context, so the step limit is what keeps it small. A step adds about 2,500 tokens on the cheap tier and about 4,000 on the others, so a build of 60 steps ends at 150,000 to 250,000 tokens. A job that needs more is two packets: the first worker commits and reports what is done and what remains, and a fresh worker continues from that report.
 - Resume a worker for a correction while its context is small. Otherwise a fresh worker with the diff is cheaper.
 - Do not change the model or the list of tools in the middle of a chat. That throws away the provider's cache of everything so far.
 - From testers and other agents, take in only confirmed defects with reproduction steps.
 
 **On a plan with usage limits.** Many subscriptions meter usage instead of charging per token: one allowance for a short window (five hours on Claude and Codex plans) and one for the week, both spent by the same work. The aim is the best result for the allowance. The rules above matter more here, because the lead's own steps and parallel workers use it up fastest.
 
-- **Know the state.** Use the numbers the host or the user gives you: the used share and the reset time of the window and of the week. Look at them at the start of every turn, before each packet and after it. Without numbers, do not guess them. The host's limit messages are then the only signal.
+- **Know the state.** Use the numbers the host or the user gives you: the used share and the reset time of the window and of the week. Look for them before you decide that there are none: a usage command, a status line, the records of your own session, or a place the project instructions name. Look at them at the start of every turn, before each packet and after it. Without numbers, do not guess them. The host's limit messages are then the only signal.
 - **Expect a stop at any step.** Commit every finished item and keep "Next step" in `STATUS.md` current, so that a stop costs at most the step in progress. When about 85 % of the window is used, or the host warns you or says that it is wrapping up, start nothing that cannot finish in what is left of it: accept or park what is running, commit, update `STATUS.md`, compact, and use what is left for small items.
 - **Continue after the reset.** A limit stop does not end the task and is no reason to ask. If the host continues by itself, let it. If it does not, schedule one continuation shortly after the reset where the host has a scheduler, and otherwise give the reset time in the report. In the new turn, read the usage numbers first and apply the pace below. Then go on from "Next step": look at `git status` for half-finished edits, repeat nothing that is done, and take a summary of the conversation over the whole of it if the host offers the choice.
 - **Pace the week.** Compare the used share of the weekly allowance with the share of the week that has passed: 62 % used after 40 % of the week is 22 points ahead. One point of the week is about 1.7 hours.
-  - **Save** when you are more than 10 points ahead, or when less than 10 % of the weekly allowance is left. Do the required items only: leave out what the request marks as optional and what you would add on your own, and name it in the report as put off. Use one worker at a time, and the cheap tier wherever the Shape is complete.
+  - **Save** when you are more than 10 points ahead, or when less than 10 % of the weekly allowance is left. Do the required items only: leave out what the request marks as optional and what you would add on your own, and name it in the report as put off. Use one worker at a time, and give every build with a complete Shape to the cheap tier, in packets of half the size.
   - **Pause** when you are more than 25 points ahead, or when less than 10 % of the weekly allowance is left, because the last tenth is for the user's own requests. Finish the item in progress, or all that is left if one packet can hold it, and stop. Write on the task card and in the report when you will go on: once you are no more than 10 points ahead, or after the weekly reset if the last tenth is the reason. Then continue the same way as after a reset.
   - **Never pause a request the user has just made.** It is their decision to spend, and the save line still applies. Finish it if one packet can hold it (section 2). If it is larger, finish its first item before you pause. A turn that the host starts after a reset is not a new request.
   - **No numbers:** write each limit stop on the task card. After the second stop within 24 hours, pause until 24 hours after the first.
@@ -165,6 +171,6 @@ When the user complains again about something already reported as done, do not s
 
 "Continue" ("pokračuj") means the first open item in `STATUS.md`. So does a turn that starts after a usage limit has reset. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
 
-Do not stop while there is an item you can still do, unless section 5 tells you to pause for a usage limit. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier, the guides used and what each changed, the tests added and removed, and the cost if the host shows it. On a plan with usage limits, add the limit stops and what you put off because of the pace.
+Do not stop while there is an item you can still do, unless section 5 tells you to pause for a usage limit. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier with the reason for each strong one, the guides used and what each changed, the tests added and removed, and the cost if the host shows it. On a plan with usage limits, add the limit stops and what you put off because of the pace.
 
 Deliver commits, not a working tree: commit every finished item that changed files on a working branch, and push it if the project has a remote. Say "done" only when every item is complete and the evidence comes from the delivered revision.

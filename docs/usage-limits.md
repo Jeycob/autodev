@@ -11,7 +11,7 @@ Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, meter 
 | All the time | Commits every finished item and keeps the next step in `STATUS.md`, so a limit stop costs at most the step in progress. |
 | About 85 % of a window is used | Starts nothing large. |
 | The limit has reset | Reads the usage numbers first. Then it continues from the next step without asking, and repeats nothing that is done. |
-| The week is more than 10 points ahead | Saves: only the required items, one worker at a time, and the cheapest model wherever the plan is exact. The report names what it left out. |
+| The week is more than 10 points ahead | Saves: only the required items, one worker at a time, and the cheapest model for every build whose plan is exact, in smaller pieces. The report names what it left out. |
 | The week is more than 25 points ahead | Finishes the item in progress and pauses until the week has caught up. |
 | Less than a tenth of the weekly allowance is left | Pauses the same way, until the weekly reset. The last tenth is left to you. |
 | You have just made a request | Never pauses it. A small one is finished, and a large one gets its first item done before the pause. |
@@ -22,7 +22,7 @@ The pause is for long work that carries on without you. Work that is small enoug
 
 It saves on the number of items, not on their quality. Decisions, architecture and the judgment of a UI stay on the strong model, and every check still runs.
 
-The model knows the usage numbers only if the tool or you pass them on. The lines (85 % of a window, 10 and 25 points, two stops a day, the last tenth) are defaults chosen by judgment, not measured.
+The model looks for the usage numbers in the tool (a usage command, a status line, the records of its own session) and in your project instructions. If it finds none, it does not guess. The lines (85 % of a window, 10 and 25 points, two stops a day, the last tenth) are defaults chosen by judgment, not measured.
 
 ## Change the defaults
 
@@ -44,7 +44,7 @@ As of December 2026:
 |---|---|---|
 | Claude Code in a terminal | `/usage`. A custom status line receives `rate_limits.five_hour` and `rate_limits.seven_day`, each with `used_percentage` and `resets_at`. | Since v2.1.234 an interactive session can wait and continue the interrupted task. `/rate-limit-options` starts or cancels the wait, and the setting `autoContinueAtUsageLimit` controls whether it starts by itself. |
 | Claude Code Desktop | The usage ring. | The session-limit card has the checkbox "Auto-continue when limits reset". |
-| Claude projects | Not passed to the agent, as far as we have seen. | A thread waits and continues by itself. "Continue threads automatically when usage limits reset" in the project settings turns that off. |
+| Claude projects | Not passed to the agent. A thread can read them from the records of its own session: `rate_limit_event` entries carry the used share of the window and of the week (seen on 1 January 2027). | A thread waits and continues by itself. "Continue threads automatically when usage limits reset" in the project settings turns that off. |
 | Codex | `/status` and the usage dashboard. | No automatic continuation that we know of, so send "continue". If the account holds credits, Codex can use them once the included limit is reached. |
 
 On Claude plans the window and the week are shared by all models, and the work Claude Code does to wrap up after a window's limit counts toward the week. Resuming a long conversation after a long break reads all of it again, which can take a large share of a window. That is why `autodev` keeps the main chat small and continues from a summary when the tool offers one.
