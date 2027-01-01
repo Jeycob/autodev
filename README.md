@@ -9,7 +9,7 @@ It is written for any model, any provider and any coding agent that can load a `
 Paste this into your coding agent:
 
 ```text
-Install the autodev skill for me globally: copy the whole skills/autodev folder from https://github.com/Jeycob/autodev into this tool's user-level skills directory, then confirm that SKILL.md, references/ and scripts/ are there.
+Install the autodev skill for me globally: copy the whole skills/autodev folder from https://github.com/Jeycob/autodev into this tool's user-level skills directory and confirm that SKILL.md, references/ and scripts/ are there. Then run node scripts/setup.mjs from the installed folder and tell me which instruction files it changed.
 ```
 
 Or use the [skills CLI](https://github.com/vercel-labs/skills) (Node 22.20 or newer):
@@ -17,6 +17,10 @@ Or use the [skills CLI](https://github.com/vercel-labs/skills) (Node 22.20 or ne
 ```bash
 npx skills add Jeycob/autodev -g
 ```
+
+The CLI only copies files. To finish, tell your agent: `Run the autodev setup`.
+
+The setup adds one short block to the user-level instructions of the tools it finds: Claude Code, Codex, OpenCode and Gemini CLI. With it, `autodev` replaces a chat that has grown too large with a new one by itself. [What it writes and how to turn it off](docs/setup.md#replace-full-chats-by-itself).
 
 Leave out `-g` to install it only for the current project. Restart your agent if the skill does not show up. To get a newer version, run the same install again.
 
@@ -68,7 +72,7 @@ If your tool has no subagents, `autodev` does the same steps itself, one at a ti
 
 ## Settings
 
-Nothing is required. To set your own rules, add any of these lines to the `AGENTS.md` or `CLAUDE.md` in your project:
+Nothing else is required. To set your own rules, add any of these lines to the `AGENTS.md` or `CLAUDE.md` in your project:
 
 ```markdown
 - Cheap work: <model>. Standard work: <model>. Strong work: <model>.
@@ -114,6 +118,7 @@ skills/autodev/
 └── scripts/
     ├── check.mjs            runs a check quietly, skips one that already passed
     ├── health.mjs           finds growing large files, copies and brittle tests in a change
+    ├── setup.mjs            adds the standing instruction to your tools, removes it again
     ├── guides.mjs           downloads and updates the guides
     └── guides.json          list of guide sources
 ```

@@ -11,6 +11,33 @@ The [README](../README.md#settings) lists the lines you can add to the `AGENTS.m
 - **Paid services.** It uses nothing that costs money.
 - **Usage limits.** On a subscription it continues after a reset and paces the week. The line that changes this is in [Plans with usage limits](usage-limits.md).
 
+## Replace full chats by itself
+
+Every step pays for the whole chat again, so a long chat gets expensive. With the standing instruction in place, when the main chat is past its limit and work remains, `autodev` saves the state to `STATUS.md` and continues in a new chat with the same title in the same folder. Then it archives the old one. Nothing is deleted.
+
+Tools start and archive chats only when you ask for it. The setup writes that request into your instructions once:
+
+```bash
+node <installed skill>/scripts/setup.mjs            # every tool found on this computer
+node <installed skill>/scripts/setup.mjs --project  # AGENTS.md of the current repository instead
+node <installed skill>/scripts/setup.mjs --check    # change nothing, say what is missing
+node <installed skill>/scripts/setup.mjs --remove   # turn it off again
+```
+
+| Tool | File |
+|---|---|
+| Claude Code | `~/.claude/CLAUDE.md` |
+| Codex | `~/.codex/AGENTS.md`, or `AGENTS.override.md` if you use it |
+| OpenCode | `~/.config/opencode/AGENTS.md` if it exists. Otherwise OpenCode reads the Claude Code file. |
+| Gemini CLI | `~/.gemini/GEMINI.md` |
+| Any other tool | Use `--project`, or paste the block that the script prints |
+
+It changes only the text between its two markers and can run again safely.
+
+How far the replacement goes depends on the tool. Where the agent has no way to start a chat, as in most terminals, `autodev` compacts and goes on in the same chat, and the report holds one line to paste into a new one. Where it can, the tool may still ask you to confirm.
+
+The Claude desktop app starts a new chat only in a turn that began with your own message. It refuses in a turn that a background notification, another chat or a coordinator began, and in a chat that works on a task another chat gave it. A chat that `autodev` started can therefore replace itself only after you have written in it. Until then it compacts and goes on. Seen in January 2027. A complete replacement from start to archive has not been tried yet.
+
 ## Make it the default in a repository
 
 To have every agent that works in a repository lead with `autodev`, commit the skill together with two short files. From the repository root:

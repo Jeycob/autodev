@@ -138,6 +138,18 @@ When the user complains again about something already reported as done, do not s
 - Do not change the model or the list of tools in the middle of a chat. That throws away the provider's cache of everything so far.
 - From testers and other agents, take in only confirmed defects with reproduction steps.
 
+**Replace a full chat.** This takes the place of compacting when all of these hold: the main chat is past its limit after a finished item, work on the same task remains, the user's instruction files contain the standing instruction "Full chats (autodev)", and the host gives you a tool that starts chats. Then:
+
+1. Commit, and bring `STATUS.md` up to date so that a reader without this chat can go on: the request in the user's words, decisions, permissions in their own words, branch, next step. Wait for running workers and jobs, or stop the ones you started.
+2. Start a new chat in the same folder, with the same title and model, permissions no higher than yours, and a fresh context. Its whole request is: "Use autodev. Continue from <full path of STATUS.md>."
+3. When the host confirms the start, do no more work on the task here: two chats must not edit the same files. Show the new chat if you can, tell the user in one line, and archive this chat as your last step. If only the archiving is refused, say so and stop.
+
+If the start fails or is refused, do not try another way around it and do not ask for it again in this chat. Compact and continue here.
+
+If one of the conditions is missing, compact and continue here as well, and put the one line from step 2 into the final report, so that the user can move to a new chat. Also compact instead while this chat has not finished an item itself, so that chats do not replace each other in a loop. While you pause for a usage limit, do neither. When a message from another agent or a coordinator started the turn, do not start a chat: finish the item, reply with the handoff described above and let the sender start the new one. A subagent never replaces a chat. Never delete one.
+
+The standing instruction gets there through `node <this skill>/scripts/setup.mjs`, which finds the instruction files of the installed tools. Run it when the user installs or updates this skill or asks for the setup, and report which files it changed. Otherwise never run it on your own.
+
 **On a plan with usage limits.** Many subscriptions meter usage instead of charging per token: one allowance for a short window (five hours on Claude and Codex plans) and one for the week, both spent by the same work. The aim is the best result for the allowance. The rules above matter more here, because the lead's own steps and parallel workers use it up fastest.
 
 - **Know the state.** Use the numbers the host or the user gives you: the used share and the reset time of the window and of the week. Look at them at the start of every turn, before each packet and after it. Without numbers, do not guess them. The host's limit messages are then the only signal.
