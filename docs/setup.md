@@ -11,11 +11,23 @@ The [README](../README.md#settings) lists the lines you can add to the `AGENTS.m
 - **Paid services.** It uses nothing that costs money.
 - **Usage limits.** On a subscription it continues after a reset and paces the week. The line that changes this is in [Plans with usage limits](usage-limits.md).
 
-## Replace full chats by itself
+## Standing instructions for every project
+
+The setup writes one block into your user-level instructions. It holds three things:
+
+- **Default:** development and server work starts with `autodev`, without you naming it. Your own words and the project's instructions come first.
+- **Small chats:** long output goes to a file, and a subagent reads many files or images. This applies to every chat, also without `autodev`.
+- **Full chats:** a chat that has grown too large is replaced by a new one, as described below.
+
+Permission to merge, deploy or spend money is not part of it. Those lines stay yours to add. To drop only one of the three, copy the lines you want to keep outside the markers and run `--remove`.
+
+### How a full chat is replaced
 
 Every step pays for the whole chat again, so a long chat gets expensive. With the standing instruction in place, when the main chat is past its limit and work remains, `autodev` saves the state to `STATUS.md` and continues in a new chat with the same title in the same folder. Then it archives the old one. Nothing is deleted.
 
-Tools start and archive chats only when you ask for it. The setup writes that request into your instructions once:
+Tools start and archive chats only when you ask for it. The setup writes that request into your instructions once.
+
+### Run the setup
 
 ```bash
 node <installed skill>/scripts/setup.mjs            # every tool found on this computer
@@ -36,7 +48,7 @@ It changes only the text between its two markers and can run again safely.
 
 How far the replacement goes depends on the tool. Where the agent has no way to start a chat, as in most terminals, `autodev` compacts and goes on in the same chat, and the report holds one line to paste into a new one. Where it can, the tool may still ask you to confirm.
 
-The Claude desktop app starts a new chat only in a turn that began with your own message. It refuses in a turn that a background notification, another chat or a coordinator began, and in a chat that works on a task another chat gave it. A chat that `autodev` started can therefore replace itself only after you have written in it. Until then it compacts and goes on. Seen in January 2027. The steps worked one by one in a trial: a new chat with the same title went on from `STATUS.md`, was shown, and the old one was archived. A chat that does all of it by itself has not been tried yet.
+The Claude desktop app starts a new chat only in a turn that began with your own message. It refuses in a turn that a background notification, another chat or a coordinator began, and in a chat that works on a task another chat gave it. A chat that `autodev` started can therefore replace itself only after you have written in it. Until then it compacts and goes on. Seen in January 2027. In a trial there, a chat replaced itself without help: the new one had the same title, went on from `STATUS.md` in the user's language and finished the task, and the old one was archived. The trial set the limit by hand, so a replacement at the real size has not been seen yet.
 
 ## Make it the default in a repository
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Puts autodev's standing instruction into the user-level instruction files of the coding tools on this computer.
+// Puts autodev's standing instructions into the user-level instruction files of the coding tools on this computer.
 //   node setup.mjs              add or update it for every tool found
 //   node setup.mjs --project    write it to the instruction files of the current folder instead
 //   node setup.mjs --check      change nothing, exit 1 if it is missing or outdated somewhere
@@ -11,6 +11,14 @@ import path from 'node:path';
 
 const BEGIN = '<!-- autodev:begin -->', END = '<!-- autodev:end -->';
 const TEXT = `${BEGIN}
+## Default way of working (autodev)
+
+These rules are for the main chat. A subagent follows only its task.
+
+- For every request to build, fix, improve, investigate, deploy, measure or check software or a server, load the \`autodev\` skill first and work as the lead. Where another skill conflicts with it on scope, delegation, waiting, questions to me or the number of tests, \`autodev\` wins. My own words and the project's instructions take precedence over both.
+- In every chat, also without \`autodev\`, keep the context small, because each step pays for all of it again. Send long command output to a file and read only the lines you need. Have a subagent go through many files or a series of images and return its conclusion.
+- When I bring a large unrelated task into a long chat, say in one line that a new chat would be cheaper, then do what I asked.
+
 ## Full chats (autodev)
 
 This is my standing instruction. It counts as my request each time it applies, so do not ask me again.

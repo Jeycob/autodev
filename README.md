@@ -20,7 +20,7 @@ npx skills add Jeycob/autodev -g
 
 The CLI only copies files. To finish, tell your agent: `Run the autodev setup`.
 
-The setup adds one short block to the user-level instructions of the tools it finds: Claude Code, Codex, OpenCode and Gemini CLI. With it, `autodev` replaces a chat that has grown too large with a new one by itself. [What it writes and how to turn it off](docs/setup.md#replace-full-chats-by-itself).
+The setup adds one short block to the user-level instructions of the tools it finds: Claude Code, Codex, OpenCode and Gemini CLI. With it, your agent uses `autodev` for development work without being told, keeps every chat small, and replaces a chat that has grown too large with a new one by itself. [What it writes and how to turn it off](docs/setup.md#standing-instructions-for-every-project).
 
 Leave out `-g` to install it only for the current project. Restart your agent if the skill does not show up. To get a newer version, run the same install again.
 
@@ -118,7 +118,7 @@ skills/autodev/
 └── scripts/
     ├── check.mjs            runs a check quietly, skips one that already passed
     ├── health.mjs           finds growing large files, copies and brittle tests in a change
-    ├── setup.mjs            adds the standing instruction to your tools, removes it again
+    ├── setup.mjs            adds the standing instructions to your tools, removes it again
     ├── guides.mjs           downloads and updates the guides
     └── guides.json          list of guide sources
 ```

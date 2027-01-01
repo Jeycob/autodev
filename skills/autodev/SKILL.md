@@ -148,7 +148,7 @@ If the start fails or is refused, do not try another way around it and do not as
 
 If one of the conditions is missing, compact and continue here as well, and put the one line from step 2 into the final report, so that the user can move to a new chat. Also compact instead while this chat has not finished an item itself, so that chats do not replace each other in a loop. While you pause for a usage limit, do neither. When a message from another agent or a coordinator started the turn, do not start a chat: finish the item, reply with the handoff described above and let the sender start the new one. A subagent never replaces a chat. Never delete one.
 
-The standing instruction gets there through `node <this skill>/scripts/setup.mjs`, which finds the instruction files of the installed tools. Run it when the user installs or updates this skill or asks for the setup, and report which files it changed. Otherwise never run it on your own.
+The standing instruction gets there, with the default way of working, through `node <this skill>/scripts/setup.mjs`, which finds the instruction files of the installed tools. Run it when the user installs or updates this skill or asks for the setup, and report which files it changed. Otherwise never run it on your own.
 
 **On a plan with usage limits.** Many subscriptions meter usage instead of charging per token: one allowance for a short window (five hours on Claude and Codex plans) and one for the week, both spent by the same work. The aim is the best result for the allowance. The rules above matter more here, because the lead's own steps and parallel workers use it up fastest.
 
