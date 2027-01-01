@@ -60,7 +60,7 @@ flowchart LR
 **It spends less**
 
 - A worker gets a brief of at most 40 lines with a step limit and returns at most 20. A small job goes to one worker.
-- The cheapest model searches, runs checks and builds small changes from an exact plan. A mid-priced one builds the rest, and the strongest decides and reviews.
+- The cheapest model searches, runs checks and builds small changes from an exact plan. A mid-priced one builds the rest, and the strongest decides and reviews. For an open request such as "improve the graphics", the best model you have looks for the weak spots and sets the direction first, and judges the result at the end.
 - It runs the test for the code it touched, and the full suite once before merging. A script skips a check that already passed on the same tree.
 - On a plan with usage limits it continues after the reset and [slows down](docs/usage-limits.md) when the week's allowance is going too fast.
 
