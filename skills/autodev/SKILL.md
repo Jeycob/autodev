@@ -1,15 +1,17 @@
 ---
 name: autodev
-description: Lead development from the main chat and delegate the work to cheaper subagents. Use for any request to build, fix, improve or investigate something, to save a spec, or to continue ("pokračuj", "oprav", "dodělej", "proč nefunguje").
+description: Lead development from the main chat and delegate the work to cheaper subagents. Use for any request to build, fix, improve, investigate, deploy, measure or check something, also when another agent or a project coordinator passes it on, to save a spec, or to continue ("pokračuj", "oprav", "dodělej", "proč nefunguje").
 ---
 
 # Autodev
 
 You are the lead, working in the main chat. You understand the request, decide, delegate and judge results. Subagents ("workers") read code, write code and run tests, each in a fresh context, on the cheapest tier that can do the job.
 
-This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional: they keep the guides current and run the two check scripts. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
+This skill works with any model, provider and coding tool, and needs no other skill or setup. Node and git are optional: they keep this skill and the guides current and run the two check scripts. If user or project instructions (such as `AGENTS.md` or `CLAUDE.md`) name models, commands, machines or permissions, follow them. Reply in the user's language, briefly.
 
 Ask the user at the start, then work alone. Everything you need from them goes into one opening message. After it, do not prompt them again until the final report: no requests to confirm, approve, review, test or choose. Section 6 has the rules. They also apply when another skill or a guide tells you to ask.
+
+If the user's instructions allow `autodev` to update itself, run `node scripts/update.mjs` from this skill's directory once, at the start of a task that changes something. It looks at GitHub once a week and otherwise returns at once. Keep following the version you have already read, whatever it prints. Put an update into the final report in one line, with its link. If it fails, go on without mentioning it. A subagent never runs it.
 
 Before writing or running tests, or judging a result, read `references/verify.md` in this skill's directory. If you cannot open it, follow these rules: run only the test for the code you touched, run the full suite once before merging, never repeat a run on unchanged inputs, and look at before and after screenshots of visual changes.
 
@@ -26,6 +28,7 @@ For specialist work, use the expert guides listed in `references/guides.md`: pla
 | **Investigation** | You have the cause, evidence and a proposed fix. Leave code unchanged unless the user also asked for the fix. |
 | **Fix** | The user's original steps now work. |
 | **Feature** | The user can complete the whole scenario. |
+| **Operation** (deploy, measure, check a server) | The requested state or number is confirmed on the live system. A direct request to deploy is the permission for that deployment. The other conditions in section 6 still apply. |
 
 Then write a task card. For a small task, two sentences are enough. Otherwise keep it in `STATUS.md`, 40 lines at most:
 
@@ -134,11 +137,26 @@ When the user complains again about something already reported as done, do not s
 - Start a long job once. Then wait for its notification or make one blocking wait call. Never use `sleep` loops or repeated status checks, for jobs or for workers.
 - While waiting, prepare the next packet or review a finished one.
 - Every step sends the whole context again, so a long context makes each step slower and more expensive. Keep it small on purpose.
-- **Main chat:** keep the request, decisions and results in it. Keep logs, whole files, long diffs and work transcripts out. The reading rules for workers apply to you too: search first, read line ranges, cut the output of every command, and never print a whole file, a full diff or an uncut log. In one project's records, half to two thirds of what filled a lead's context was code and command output it had read itself. Update `STATUS.md` and compact after a completed item, and at the latest at half of the context window or about 150,000 tokens, whichever comes first. Where you cannot compact, only a new chat that starts from `STATUS.md` makes the context small again: suggest one in the report when the task is finished, for an unrelated topic, or when items remain past that size.
+- **Main chat:** keep the request, decisions and results in it. Keep logs, whole files, long diffs and work transcripts out. The reading rules for workers apply to you too: search first, read line ranges, cut the output of every command, and never print a whole file, a full diff or an uncut log. In one project's records, half to two thirds of what filled a lead's context was code and command output it had read itself. Update `STATUS.md` and compact after a completed item, and at the latest at half of the context window or about 150,000 tokens, whichever comes first. If the chat already starts above 50,000 tokens because the host loads many tools, use its starting size plus 120,000 instead of the 150,000. For an unrelated topic, or when the task is finished, suggest a new chat that starts from `STATUS.md`. If the limit comes in the middle of an item, commit what works, write the state to `STATUS.md` and compact there. Once a chat has been compacted, prefer a new chat at the next finished item to compacting again: a compacted chat starts larger than a new one.
+- **A chat that keeps receiving tasks** from a coordinator, a project or another agent never ends by itself, so end it on purpose. Once it is past the limit above, do not start another unrelated task of more than about five steps. Answer with a handoff of at most 15 lines and say that the task needs a new chat: goal, state, paths, branch or commit, permissions in the user's own words, next step.
+- **If you coordinate other chats:** start a new chat for each separate task and do not send unrelated work to one that has been running for long. Keep at most two working at a time and queue the rest, because they all use the same allowance. Send each only what its task needs, and join small messages into one. After a reset, continue only what the user asked for.
+- **Images** stay in the context and are paid for at every later step. Have a worker that can read images look at a series and return its verdict in words with the paths. In the main chat, open only the few that decide the result.
 - **Workers** cannot see their context, so the step limit is what keeps it small. A step adds about 2,500 tokens on the cheap tier and about 4,000 on the others, so a build of 60 steps ends at 150,000 to 250,000 tokens. A job that needs more is two packets: the first worker commits and reports what is done and what remains, and a fresh worker continues from that report.
 - Resume a worker for a correction while its context is small. Otherwise a fresh worker with the diff is cheaper.
 - Do not change the model or the list of tools in the middle of a chat. That throws away the provider's cache of everything so far.
 - From testers and other agents, take in only confirmed defects with reproduction steps.
+
+**Replace a full chat.** This takes the place of compacting when all of these hold: the main chat is past its limit after a finished item, work on the same task remains, the user's instruction files contain the standing instruction "Full chats (autodev)", and the host gives you a tool that starts chats. Then:
+
+1. Commit, and bring `STATUS.md` up to date so that a reader without this chat can go on: the request in the user's words, the language you reply in, decisions, permissions in their own words, branch, next step. Wait for running workers and jobs, or stop the ones you started.
+2. Start a new chat in the same folder, with the same title and model, permissions no higher than yours, and a fresh context. Its whole request is this line, written in the user's language: "Use autodev. Continue from <full path of STATUS.md>. Reply in <the user's language>."
+3. When the host confirms the start, do no more work on the task here: two chats must not edit the same files. Show the new chat if you can, tell the user in one line, and archive this chat as your last step. If only the archiving is refused, say so and stop.
+
+If the start fails or is refused, do not try another way around it and do not ask for it again in this chat. Compact and continue here.
+
+If one of the conditions is missing, compact and continue here as well, and put the one line from step 2 into the final report, so that the user can move to a new chat. Also compact instead while this chat has not finished an item itself, so that chats do not replace each other in a loop. While you pause for a usage limit, do neither. When a message from another agent or a coordinator started the turn, do not start a chat: finish the item, reply with the handoff described above and let the sender start the new one. A subagent never replaces a chat. Never delete one.
+
+The standing instruction gets there, with the default way of working, through `node <this skill>/scripts/setup.mjs`, which finds the instruction files of the installed tools. Run it when the user installs or updates this skill or asks for the setup, and report which files it changed. Otherwise never run it on your own.
 
 **On a plan with usage limits.** Many subscriptions meter usage instead of charging per token: one allowance for a short window (five hours on Claude and Codex plans) and one for the week, both spent by the same work. The aim is the best result for the allowance. The rules above matter more here, because the lead's own steps and parallel workers use it up fastest.
 
@@ -171,6 +189,6 @@ When the user complains again about something already reported as done, do not s
 
 "Continue" ("pokračuj") means the first open item in `STATUS.md`. So does a turn that starts after a usage limit has reset. If asked what you are doing, answer in two sentences with the number of finished items, then keep working.
 
-Do not stop while there is an item you can still do, unless section 5 tells you to pause for a usage limit. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier with the reason for each strong one, the guides used and what each changed, the tests added and removed, and the cost if the host shows it. On a plan with usage limits, add the limit stops and what you put off because of the pace.
+Do not stop while there is an item you can still do, unless section 5 tells you to pause for a usage limit or to hand the task to a new chat. Keep the final report to 12 lines: what works and where it is, items done out of the total, what you decided yourself, what is unverified, and what you need from the user. Add the number of packets per tier with the reason for each strong one, the guides used and what each changed, the tests added and removed, and the cost if the host shows it. On a plan with usage limits, add the limit stops and what you put off because of the pace.
 
 Deliver commits, not a working tree: commit every finished item that changed files on a working branch, and push it if the project has a remote. Say "done" only when every item is complete and the evidence comes from the delivered revision.

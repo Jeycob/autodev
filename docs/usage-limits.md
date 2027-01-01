@@ -18,6 +18,8 @@ Subscriptions such as Claude Pro and Max, or the ChatGPT plans for Codex, meter 
 | It has no usage numbers | Counts limit stops. After the second one within 24 hours it pauses the same way until 24 hours after the first. |
 | The tool offers more usage for money | Declines. It never buys usage credits, a higher plan or a faster mode without a budget. |
 
+The size of a chat matters as much as the pace, because every step pays for the whole chat again. [Long chats](long-chats.md) explains how `autodev` keeps them small.
+
 The pause is for long work that carries on without you. Work that is small enough for one worker is always finished.
 
 It saves on the number of items, not on their quality. Decisions, architecture and the judgment of a UI stay on the strong model, and every check still runs.

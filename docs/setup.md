@@ -1,6 +1,6 @@
 # Set up a project
 
-`autodev` works without any of this. Every part of this page is optional.
+How to give `autodev` the rules of one project. Every part of this page is optional. What applies to all your projects is in [Install, update, remove](install.md#the-setup).
 
 ## Your own rules
 
