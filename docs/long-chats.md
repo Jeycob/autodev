@@ -25,7 +25,7 @@ flowchart LR
   E --> A
 ```
 
-The new chat gets one line, in your language: continue from `STATUS.md`. Nothing is deleted, and you can open the old chat from the archive.
+The new chat gets one line, in your language: continue from `STATUS.md`. Nothing is deleted, and you can open the old chat from the archive. In Claude Code a second line, `Previous chat: <id>`, names the chat it replaced. The id is the file name of the old transcript in `~/.claude/projects/`, so an extension of your own can show the old conversation above the new one without adding it to the context.
 
 `autodev` compacts and stays in the same chat when the setup is missing, when the tool cannot start chats or refuses to, or when the chat has not finished an item yet. The last rule keeps chats from replacing each other in a loop.
 
