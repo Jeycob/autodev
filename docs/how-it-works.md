@@ -6,7 +6,7 @@ What `autodev` does, how it does it, and when. The skill itself is a text that y
 
 | Role | Job |
 |---|---|
-| **Lead** | Your main chat. Understands the request, decides, writes the briefs and checks the results. It does a job itself only if that takes about five steps. |
+| **Lead** | Your main chat. Understands the request, decides, writes the briefs and checks the results. It does a request itself only if the whole of it takes about five steps. |
 | **Cheap worker** | Searches code, reads logs, runs checks, takes screenshots, makes mechanical edits. Also builds small things when the plan is exact and a test can prove the result. |
 | **Standard worker** | Builds most features and fixes, and does audits that have to be complete. |
 | **Strong worker** | Finds causes that a fix has already missed, designs architecture, reviews risky changes. It normally does not build. |
@@ -40,6 +40,10 @@ You can write at any time. It answers and carries on.
 | Fix | Your original steps work. |
 | Feature | You can complete the whole scenario. |
 | Operation, such as a deployment or a measurement | The result is confirmed on the live system. |
+
+### Server work
+
+A server job is divided too. A worker looks around on the server without changing anything, rehearses the change on a copy, and writes one script for the change and one for the way back. The lead reads both, saves the previous version, makes the live change itself and checks the result. A ready list of steps does not change this: the lead counts all of them together. A single question, such as how full the disk is, it answers itself.
 
 ### Open wishes
 

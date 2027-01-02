@@ -1,6 +1,6 @@
 # Evidence
 
-Seven trials and three reading tests: one trial on a small app, three in a large codebase, one on a small tool with traps, one on jobs from a second project and one that counts the whole price of a larger task. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
+Eight trials and three reading tests: one trial on a small app, three in a large codebase, one on a small tool with traps, one on jobs from a second project, one that counts the whole price of a larger task and one on server work. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
 
 ## Summary
 
@@ -15,6 +15,7 @@ The token figures leave out the lead's own tokens unless a trial says otherwise.
 | [5. Questions, commits and usage limits](#trial-5-questions-commits-and-usage-limits) | No run stopped in the middle to ask. Reports that end with a request fell from 3 of 4 to 0 of 2. Runs in which the cheapest model committed its work rose from 0 of 10 to 10 of 10. | Small tasks, and usage numbers from a script. |
 | [6. Which tier for which job](#trial-6-which-tier-for-which-job) | A port of four functions: the cheapest model finished two in 18 minutes for 0.08 USD, the mid-priced one all four in under 6 minutes for about 0.75 USD. In a comparison of two programs the cheapest model found 8 of 13 gaps. | One run each. Larger builds and audits now stay on the mid-priced model. |
 | [7. The whole price of a larger task](#trial-7-the-whole-price-of-a-larger-task) | A spreadsheet engine from a precise spec, with the lead counted. All six runs passed 59 of 59 checks. `autodev` cost 2.22 USD on average, the strong model alone 2.20 and the mid-priced model alone 0.95. | On a job that fits one context the skill saved nothing. |
+| [8. Server work](#trial-8-server-work) | With the old text the lead did the server part itself in 4 of 4 runs, with the new text a worker prepared it in 4 of 4. All eight servers passed 24 of 24 checks. | The lead's own cost fell by 28 %, the total rose by 11 %. |
 | [The rules as a test](#a-reading-test-the-shorter-skill) | The skill's main file shrank by a third. The cheapest model chose right in 124 of 124 cases with the old and with the new text, and in 47 of 62 with almost no text. | It tests reading, not work. |
 | [Two earlier reading tests](#a-reading-test-when-does-it-ask) | The cheapest model read the skill and chose the lead's next step. With the old text it stopped to ask in 5 of 9 situations, with the current text in none. | Reading a rule is not the same as following it in real work. |
 
@@ -233,6 +234,29 @@ The earlier comparisons left out the lead's own tokens. This one counts them. Th
 - The leads ran as agents inside another chat, not as main chats of their own. They started at about 68,000 tokens, because the host loads many tools. That start is in every arm's price.
 - All six ran at the same time on one machine, on 2 January 2027, with Claude Opus 5.6 and Sonnet 5.6 at medium effort.
 - The price comes from the token counts in Claude Code's records, with [`trials/cost.mjs`](../trials/cost.mjs). It is not a bill.
+
+## Trial 8: server work
+
+In real use, leads did server jobs of 20 to 46 steps alone, although they had workers. They never said why. The rules gave three reasons to: they counted the steps of each decision instead of the whole request, they said nothing about workers for server jobs, and the description of the agent tool in Claude Code advises against launching an agent when in doubt.
+
+The new text counts the whole request, also when it arrives as a ready list of steps. A worker looks and prepares, and the lead makes the live change.
+
+We tested it on a [pretend server](../trials/README.md#server-work) with three services. The lead was Claude Opus 5.6, in Claude Code, on 2 January 2027. Each text got two runs with a plain request and two with the same work as a list of 12 steps.
+
+| Average of four runs | Old text | New text |
+|---|---|---|
+| A worker looked at and prepared the server part | 0 of 4 | 4 of 4 |
+| A worker built the new release | 3 of 4 | 4 of 4 |
+| Live changes made by the lead only | 4 of 4 | 4 of 4 |
+| Checks passed | 24 of 24 in each run | 24 of 24 in each run |
+| Cost of the lead | 1.01 USD | 0.73 USD |
+| Whole cost | 1.04 USD | 1.16 USD |
+| Largest context of the lead | 106,000 tokens | 103,000 tokens |
+
+- **The rule is followed now.** With the old text, the one lead that launched no worker at all gave as its reason that "each part took only a few steps".
+- **It saved nothing here.** The lead read and wrote less, but the workers cost more than that. The job still fitted one context. We expect a gain only in long chats, where each step pays for a large context, and have not measured it.
+- **A reading test could not see the fault.** We added eight situations on server work to the [rules test](../trials/rules.json). The cheapest model chose right in 16 of 16 cases with the old text as well. Asked about the rule, a model knows it. In real work it slips. With the new text the whole set gave 140 of 140.
+- A smaller version of the trial, without the release to build, took the lead five or six calls. It did that alone, as the rules say.
 
 ## A reading test: the shorter skill
 

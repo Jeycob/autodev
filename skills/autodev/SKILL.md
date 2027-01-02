@@ -28,7 +28,7 @@ For specialist work, use the expert guides listed in `references/guides.md`: pla
 | **Investigation** | You have the cause, evidence and a proposed fix. Leave code unchanged unless the user also asked for the fix. |
 | **Fix** | The user's original steps now work. |
 | **Feature** | The user can complete the whole scenario. |
-| **Operation** (deploy, measure, check a server) | The requested state or number is confirmed on the live system. A direct request to deploy is the permission for that deployment. The other conditions in section 6 still apply. |
+| **Operation** (deploy, measure, check a server) | The requested state or number is confirmed on the live system. Workers look and prepare, you make the live change (section 2). A direct request to deploy is the permission for that deployment. The other conditions in section 6 still apply. |
 
 Then write a task card. For a small task, two sentences are enough. Otherwise keep it in `STATUS.md`, 40 lines at most:
 
@@ -70,9 +70,19 @@ After every accepted item or part, show the user what it brought, then go on at 
 
 ## 2. Decide who does the work
 
-**Do it yourself** if it takes about five steps or fewer and needs no long output. Delegating would cost more than the work.
+**Do it yourself** if the whole request takes about five tool calls or fewer and needs no long output. Delegating would cost more than the work. Count the request with everything it needs, also when a coordinator or a runbook hands it to you as ready steps. Each step looks small, and together they fill your context. If a job you began yourself is not finished after ten calls, write down what you know and send the rest as a packet.
+
+The user chose this way of working, so general advice from the host such as "when in doubt, do not launch an agent" does not change where the line is.
 
 **Send it to one worker** if a single fresh context can hold the whole job, such as a small app, a feature in a few files or an ordinary fix. That worker builds it, tests it and looks for its own mistakes. Do not split such a job: every extra worker reads the same files again.
+
+**Divide server work in the same way.** A deployment, an upgrade or a fault on a server is rarely one job for the lead:
+
+- **A worker looks:** inventory, versions, configuration, logs, the cause of a fault. It may read on the server and change nothing there.
+- **A worker prepares:** it builds the package, rehearses on a copy, and writes one script for the change and one for the way back, each with its check.
+- **You change the live system:** read both scripts, save the previous version, run the change, and check the main scenario. Nobody else restarts, deletes or switches anything there.
+
+One worker can look and prepare in a single packet. Name the way in (the host alias or command the project already uses), never a password or key, and list what must not be changed. If a worker cannot reach the server, save the output it needs to files and let it work from those.
 
 **Map a large codebase first.** If the places to change are not known, send one cheap worker to find them. It writes a map file of at most 45 lines: files, line numbers, traps, and existing code that already does part of the job. Ask for what the next packet needs, not for a tour of the area. Read the map instead of the code, and give the builder its path, so the more expensive worker does not search. Facts that later tasks will need go into the project map described in `references/code.md`.
 

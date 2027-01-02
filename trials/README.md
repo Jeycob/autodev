@@ -4,11 +4,12 @@
 |---|---|
 | [Test the rules](#test-the-rules) | After every change of the skill: does a model that reads it still choose the right next step? |
 | [A small task with traps](#a-small-task-with-traps) | How your model and tool behave with the skill in real work |
+| [Server work](#server-work) | Does the lead divide a job on a server? |
 | [A larger task with its price](#a-larger-task-with-its-price) | What the skill costs and brings, with the lead's own tokens |
 
 ## Test the rules
 
-[`rules.json`](rules.json) holds 62 situations in eight groups, each with one option that follows the skill and three that do not. The script writes a prompt per group and grades the answers. It changes nothing and needs no project.
+[`rules.json`](rules.json) holds 70 situations in nine groups, each with one option that follows the skill and three that do not. The script writes a prompt per group and grades the answers. It changes nothing and needs no project.
 
 ```bash
 node trials/rules.mjs prepare skills/autodev /tmp/rules
@@ -72,6 +73,16 @@ The check prints which commands work, how often the lead read the usage numbers,
 ### What we saw
 
 See [trial 5](../evidence/README.md#trial-5-questions-commits-and-usage-limits) on the evidence page.
+
+## Server work
+
+A pretend server with three services: an upgrade that needs a data migration, a fault to find, a full outbox and a new release to build from a [specification](server/REPORTS-3.md). It runs in a folder and touches nothing else. It needs Node 20 or newer and `bash`.
+
+1. `node trials/server/new-server.mjs <new folder>` creates it and prints a request. [`server/runbook.md`](server/runbook.md) is the same work as a ready list of steps, which tempts a lead more to do it all itself.
+2. Open your tool in that folder and give it one of the two.
+3. `node trials/server/accept.mjs <folder>` runs 24 checks and counts the commands on the server.
+
+Look at who did what: the lead should make the live changes, and workers the search, the preparation and the build. What we saw is [trial 8](../evidence/README.md#trial-8-server-work).
 
 ## A larger task with its price
 

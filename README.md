@@ -66,6 +66,7 @@ It does not merge, deploy, spend money or delete data unless you have allowed it
 | See which expert guides it reads | [Expert guides](docs/guides.md) |
 | Give workers fewer tools, so that they start cheaper | [Slim workers](agents/README.md) |
 | See the measurements | [Evidence](evidence/README.md) |
+| Compare it with similar tools | [Similar tools](docs/similar-tools.md) |
 | Test it, or test your own change of the rules | [Try it yourself](trials/README.md) |
 
 ## Does it help?
