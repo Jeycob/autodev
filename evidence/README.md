@@ -1,6 +1,6 @@
 # Evidence
 
-Six trials and two reading tests: one trial on a small app, three in a large codebase, one on a small tool with traps and one on jobs from a second project. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
+Seven trials and three reading tests: one trial on a small app, three in a large codebase, one on a small tool with traps, one on jobs from a second project and one that counts the whole price of a larger task. Each result is one or a few runs, so read them as examples, not as a benchmark. None of the trials covers other tools or model providers.
 
 ## Summary
 
@@ -14,7 +14,9 @@ The token figures leave out the lead's own tokens unless a trial says otherwise.
 | [4. The cheapest model as builder](#trial-4-the-cheapest-model-as-builder) | From an exact plan, the cheapest model passed the same 23 checks at roughly one eighth of the cost of the mid-priced model. | It was slower and wrote over a third more code. |
 | [5. Questions, commits and usage limits](#trial-5-questions-commits-and-usage-limits) | No run stopped in the middle to ask. Reports that end with a request fell from 3 of 4 to 0 of 2. Runs in which the cheapest model committed its work rose from 0 of 10 to 10 of 10. | Small tasks, and usage numbers from a script. |
 | [6. Which tier for which job](#trial-6-which-tier-for-which-job) | A port of four functions: the cheapest model finished two in 18 minutes for 0.08 USD, the mid-priced one all four in under 6 minutes for about 0.75 USD. In a comparison of two programs the cheapest model found 8 of 13 gaps. | One run each. Larger builds and audits now stay on the mid-priced model. |
-| [Two reading tests](#a-reading-test-when-does-it-ask) | The cheapest model read the skill and chose the lead's next step. With the old text it stopped to ask in 5 of 9 situations, with the current text in none. | Reading a rule is not the same as following it in real work. |
+| [7. The whole price of a larger task](#trial-7-the-whole-price-of-a-larger-task) | A spreadsheet engine from a precise spec, with the lead counted. All six runs passed 59 of 59 checks. `autodev` cost 2.22 USD on average, the strong model alone 2.20 and the mid-priced model alone 0.95. | On a job that fits one context the skill saved nothing. |
+| [The rules as a test](#a-reading-test-the-shorter-skill) | The skill's main file shrank by a third. The cheapest model chose right in 124 of 124 cases with the old and with the new text, and in 47 of 62 with almost no text. | It tests reading, not work. |
+| [Two earlier reading tests](#a-reading-test-when-does-it-ask) | The cheapest model read the skill and chose the lead's next step. With the old text it stopped to ask in 5 of 9 situations, with the current text in none. | Reading a rule is not the same as following it in real work. |
 
 ## Trial 1: a small app from scratch
 
@@ -203,6 +205,50 @@ The skill then said that a build with an exact brief starts on the cheapest mode
 **What changed in the skill.** Builds stay on the mid-priced model unless they are small. The cheapest model gets searches, maps, checks and builds of up to about 300 new lines. The strongest model decides and reviews and does not build: four of its eight packets in the records were builds. Every packet carries a step limit, and the lead reads with the same rules as a worker.
 
 **Limits of trial 6:** one run per arm, one project, Claude models only. The port was rerun nine hours after the recorded run, on another machine, with one line added to the packet that fixed the interface of the comparison script. Costs are estimates from the token counts of each request, and output tokens are estimated from the length of the text. Nobody compared the code of the two ports line by line.
+
+## Trial 7: the whole price of a larger task
+
+The earlier comparisons left out the lead's own tokens. This one counts them. The job was a [spreadsheet engine with a command line tool](../trials/sheet/SPEC.md) in seven sections: formulas, functions, moving rows and columns, recalculation, undo, files. Every run started in an empty repository with the same request. The [59 checks](../trials/sheet/accept.mjs) were written before any run finished, and no builder was told about them.
+
+| Two runs each | Strong model alone | Mid-priced model alone | autodev |
+|---|---|---|---|
+| Who did the work | Opus | Sonnet | Opus leads, one Sonnet worker builds |
+| Checks passed | 59 and 59 of 59 | 59 and 59 | 59 and 59 |
+| Cost at list prices | 2.26 and 2.14 USD | 0.87 and 1.02 USD | 2.26 and 2.17 USD |
+| Of that, the lead | all | all | 1.27 and 1.34 USD |
+| Time | 8.1 and 8.4 min | 5.4 and 6.4 min | 10.7 and 9.9 min |
+| Context of the main agent at the end | 126,000 and 126,000 tokens | 116,000 and 126,000 | 99,000 and 103,000 |
+| Lines in `src` | 1,668 and 1,608 | 1,449 and 1,490 | about 1,365 both |
+
+**What we learned**
+
+- **On a job that one context can hold, the skill saved nothing.** It cost as much as the strong model alone, over twice as much as the mid-priced model alone, and took longer than both.
+- **The lead was the larger half.** The worker cost 0.83 to 0.99 USD, about what the mid-priced model costs alone. After it had finished and tested, each lead wrote and ran a second check script of its own, with 244 and 383 checks. One lead found one flaw with it, a crash on extremely long text.
+- **The lead's context stayed about 25,000 tokens smaller.** In a chat that goes on, every later step is cheaper by that much. This trial ends before it could pay off.
+- **If you have one well-described job, give it to a mid-priced model directly.** What the skill may add for work with many items over hours is not measured.
+
+**Limits of trial 7**
+
+- Two runs per arm, one task, Claude models only. All runs passed everything, so the checks cannot tell the arms apart in quality, and nobody compared the code.
+- The leads ran as agents inside another chat, not as main chats of their own. They started at about 68,000 tokens, because the host loads many tools. That start is in every arm's price.
+- All six ran at the same time on one machine, on 2 January 2027, with Claude Opus 5.6 and Sonnet 5.6 at medium effort.
+- The price comes from the token counts in Claude Code's records, with [`trials/cost.mjs`](../trials/cost.mjs). It is not a bill.
+
+## A reading test: the shorter skill
+
+The main file of the skill had 6,319 words, and every chat pays for them. Usage limits, full chats and open wishes moved to files of their own that are opened when they are needed, and other passages became shorter. The main file now has about 4,200 words.
+
+To see whether the behavior stayed the same, we wrote [62 situations](../trials/rules.json) with four options each. The cheapest model read the skill and chose.
+
+| | Right |
+|---|---|
+| Previous text, two runs | 124 of 124 |
+| Shorter text, two runs | 124 of 124 |
+| Control: five sentences instead of the skill, one run | 47 of 62 |
+
+- With the shorter text the model opened the right file in every run of the groups on limits, full chats and open wishes.
+- An earlier round with 54 situations gave 108 of 108 for the previous text and 107 of 108 for the shorter one. In the run with the miss the model had not opened the file on open wishes. The sentence in the main file that stands in for it was made clearer, and eight harder situations were added.
+- The control shows that three quarters of the situations can be answered by common sense. So the test would notice a lost rule only in some of them.
 
 ## A reading test: when does it ask?
 

@@ -85,12 +85,15 @@ New tests are written for bugs that could return and for logic, data and permiss
 | Topic | File | When the agent reads it |
 |---|---|---|
 | Kinds of request, the list of items, previews | [`SKILL.md`, section 1](../skills/autodev/SKILL.md#1-classify-the-request) | Always |
-| Who does the work, open wishes, choice of models | [Section 2](../skills/autodev/SKILL.md#2-decide-who-does-the-work) | Always |
+| Who does the work, choice of models | [Section 2](../skills/autodev/SKILL.md#2-decide-who-does-the-work) | Always |
 | What a brief contains | [Section 3](../skills/autodev/SKILL.md#3-send-a-packet) | Always |
 | Accepting and rejecting results | [Section 4](../skills/autodev/SKILL.md#4-accept-or-reject-the-result) | Always |
-| Long chats and usage limits | [Section 5](../skills/autodev/SKILL.md#5-wait-manage-context-and-usage) | Always |
+| Waiting and keeping the chat small | [Section 5](../skills/autodev/SKILL.md#5-wait-manage-context-and-usage) | Always |
 | Questions, permissions, money | [Section 6](../skills/autodev/SKILL.md#6-questions-and-permissions) | Always |
 | The report | [Section 7](../skills/autodev/SKILL.md#7-report) | Always |
+| Open wishes such as "make it look better" | [`open-request.md`](../skills/autodev/references/open-request.md) | Before it plans such a request |
+| Replacing a full chat, several chats | [`full-chat.md`](../skills/autodev/references/full-chat.md) | When the chat is past its limit, or other agents are involved |
+| Usage limits | [`limits.md`](../skills/autodev/references/limits.md) | On a plan with limits: at the start of a larger task, and at a warning or a stop |
 | Structure, reuse and speed of code | [`code.md`](../skills/autodev/references/code.md) | Before it delegates a code change |
 | Tests, screenshots, measurements | [`verify.md`](../skills/autodev/references/verify.md) | Before it tests or judges a result |
 | Choice of an expert guide | [`guides.md`](../skills/autodev/references/guides.md) | Once per task, except for questions and small changes |

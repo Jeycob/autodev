@@ -66,13 +66,14 @@ It does not merge, deploy, spend money or delete data unless you have allowed it
 | See which expert guides it reads | [Expert guides](docs/guides.md) |
 | Give workers fewer tools, so that they start cheaper | [Slim workers](agents/README.md) |
 | See the measurements | [Evidence](evidence/README.md) |
-| Test it on a small project | [Try it yourself](trials/README.md) |
+| Test it, or test your own change of the rules | [Try it yourself](trials/README.md) |
 
 ## Does it help?
 
 Partly shown, on a few runs with Claude models:
 
 - In a large codebase, one strong agent, one mid-priced agent and `autodev` all passed the same 23 checks. The tokens their workers used cost 100, 46 and 34 in relative terms. Most of that saving comes from the cheaper model, not from the skill, and the lead's own tokens are not counted.
+- With the lead counted, `autodev` cost as much as a strong model alone on a task that fits one context, and over twice as much as a mid-priced model alone. All of them passed all 59 checks. For one well-described job, use a mid-priced model directly.
 - On a small app, a single strong agent did just as well and used fewer tokens.
 - In the trials it never stopped in the middle to ask.
 

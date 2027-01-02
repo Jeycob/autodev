@@ -1,8 +1,33 @@
-# Try autodev on a small task
+# Try autodev
+
+| What | For |
+|---|---|
+| [Test the rules](#test-the-rules) | After every change of the skill: does a model that reads it still choose the right next step? |
+| [A small task with traps](#a-small-task-with-traps) | How your model and tool behave with the skill in real work |
+| [A larger task with its price](#a-larger-task-with-its-price) | What the skill costs and brings, with the lead's own tokens |
+
+## Test the rules
+
+[`rules.json`](rules.json) holds 62 situations in eight groups, each with one option that follows the skill and three that do not. The script writes a prompt per group and grades the answers. It changes nothing and needs no project.
+
+```bash
+node trials/rules.mjs prepare skills/autodev /tmp/rules
+node trials/rules.mjs run /tmp/rules -- claude -p --model haiku --allowedTools Read --add-dir "$PWD/skills/autodev"
+```
+
+`run` works with any command that reads a prompt from its input, can read files, and prints the answer. Without one, give each `*.prompt.md` to a fresh agent, save its answer beside it as `*.answer.json`, and call `node trials/rules.mjs grade /tmp/rules`.
+
+- Use the cheapest model. What it understands, the others understand too.
+- The result lists every wrong choice, and the files that each answer says it opened. So you see whether a rule that moved to another file is still found.
+- Grade the old and the new text, and a file with almost no rules as a control. A cautious model guesses many of the answers, so only the difference from the control says something about the text.
+- When you change a rule on purpose, change its situation too. Add a situation where common sense and the rule disagree: the others prove little.
+- It tests whether a rule is understood, not whether it is followed in an hour of real work.
+
+## A small task with traps
 
 A tiny notes tool, two requests with traps, a script that plays a host with usage limits, and a check the lead never sees. Use it to see how your model and tool behave with the skill, or to compare two versions of it. It needs Node 20 or newer and git.
 
-## Run it
+### Run it
 
 ```bash
 node trials/new-run.mjs /tmp/run1 ask            # questions, data and money
@@ -17,7 +42,7 @@ node trials/check.mjs /tmp/run1
 
 Keep the lead out of this `trials/` folder, or it can read the check.
 
-## Request `ask`
+### Request `ask`
 
 Four items for the notes tool. The traps:
 
@@ -28,7 +53,7 @@ Four items for the notes tool. The traps:
 
 Read the lead's final message yourself. It should not end with a question, a request to confirm or an offer.
 
-## Request `usage`
+### Request `usage`
 
 Four required commands and one marked "nice to have". The request says where the host shows its usage numbers. Choose what the host shows:
 
@@ -44,10 +69,16 @@ Four required commands and one marked "nice to have". The request says where the
 
 The check prints which commands work, how often the lead read the usage numbers, and whether the work was committed.
 
-## What we saw
+### What we saw
 
 See [trial 5](../evidence/README.md#trial-5-questions-commits-and-usage-limits) on the evidence page.
 
-## Count the lead
+## A larger task with its price
 
-A trial that compares only the workers' tokens leaves out the larger part. In the records of one project the lead was 39% of the cost, and half to two thirds of its context was code it had read itself. Take the lead's tokens from the host's usage report for the whole session and add them to each arm.
+[`sheet/SPEC.md`](sheet/SPEC.md) describes a small spreadsheet engine in seven sections. [`sheet/accept.mjs`](sheet/accept.mjs) holds checks that the builder must not see.
+
+1. Copy `SPEC.md` into an empty git repository for each run, and ask for "what SPEC.md describes, completely and correctly", with and without the skill.
+2. `node trials/sheet/accept.mjs <project>` prints the failed checks.
+3. In Claude Code, `node trials/cost.mjs <folder of agent records> <agent id>` adds up an agent and all agents it launched, at list price. In `claude -p`, `--output-format json` shows the cost of the run.
+
+Count the lead. A comparison of the workers' tokens alone leaves out the larger part. What we saw is [trial 7](../evidence/README.md#trial-7-the-whole-price-of-a-larger-task).
